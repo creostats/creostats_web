@@ -30,6 +30,12 @@ Run `npm run typecheck` and `npm run build`. With Supabase configured, sign in a
 
 Connect creostats.com to your deployment host, set NEXT_PUBLIC_SITE_URL to https://creostats.com in production, and add https://creostats.com/auth/callback to the Supabase Auth redirect allowlist. Apply the migrations to a dedicated Supabase project, set the three environment variables on a Node-capable Next.js host, and run `npm ci`, `npm run build` and `npm start`. Set the production origin and Auth callback before inviting users.
 
+## Google Analytics and Search Console
+
+The Google Tag Manager container GTM-PP9HTF2S is installed in the app. In that container, add your GA4 Google tag using the web stream's G- Measurement ID and turn off its automatic page view. Add a GA4 event tag named page_view on the creostats_page_view Custom Event trigger. Map the page_title, page_location, and page_referrer data-layer variables to the corresponding event parameters. Leave GA4 Enhanced Measurement off. The app emits this event on the homepage, directory, partner waitlist, and example profile, without URL query strings. Publish the container, then check GA4 Realtime.
+
+For Search Console, add creostats.com as a Domain property and put Google's TXT record in GoDaddy DNS. Then submit https://creostats.com/sitemap.xml in Search Console. If you choose URL-prefix verification with the HTML tag instead, set GOOGLE_SITE_VERIFICATION to the meta tag's content value in Vercel and redeploy.
+
 ## Remaining scope
 
 UPI orders, manual verification, private delivery, sponsorship campaigns, sponsor accounts, messaging, moderation, account export and deletion, and advanced analytics require implementation. The current schema covers creator websites, basic events and external checkout listings. The editor supports link, heading and text blocks with manual draft saving. Public analytics event calls require abuse controls before opening the platform to general traffic. Commerce needs an atomic order state machine, private storage and expiring entitlements. Sponsorship needs participant-scoped records. Commercial launch requires content and outreach abuse controls, privacy and legal review, integration testing, and operating procedures. Custom domains and automatic subscription billing remain future functionality.
@@ -75,6 +81,10 @@ select public.review_connect_purchase('<request-id>', 'rejected');
 ```
 
 Approved Pro and Connect purchases share a registry to keep a UTR from being credited twice.
+
+### Partner waitlist
+
+Apply the partner waitlist migration before collecting signups at /partners. The form stores a work email and partner type in public.partner_waitlist. Only operators with database access can read submissions. Send early-access invitations when the partner program opens.
 
 ### Auto-updating YouTube media kit
 

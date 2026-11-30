@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GoogleTagManager } from '@/components/google-tag-manager';
 import { origin } from '@/lib/supabase';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/manrope';
@@ -24,13 +25,17 @@ import '@fontsource-variable/noto-sans-telugu';
 import '@fontsource-variable/noto-sans-bengali';
 import './styles.css';
 
+const searchConsole = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+const siteDescription = 'Build a creator website, sell digital products, share your media kit, and find brand partnerships on CreoStats.';
+
 export const metadata:Metadata = {
   metadataBase:new URL(origin),
   applicationName:'CreoStats',
   icons:{icon:{url:'/creostats-logo.png',type:'image/png',sizes:'128x128'}},
-  openGraph:{siteName:'CreoStats'},
+  openGraph:{siteName:'CreoStats',type:'website',title:'CreoStats',description:siteDescription},
+  verification:searchConsole ? {google:searchConsole} : undefined,
   title:{default:'CreoStats · Create. Connect. Earn.',template:'%s · CreoStats'},
-  description:'Build a creator website, publish your media kit and give your audience one link to find you.',
+  description:siteDescription,
 };
 
 export default function Layout({children}:{children:React.ReactNode}) {
@@ -41,6 +46,7 @@ export default function Layout({children}:{children:React.ReactNode}) {
       <Link className="button secondary" href="/dashboard">Creator workspace</Link>
     </nav></header>
     {children}
+    <GoogleTagManager/>
     <footer className="footer no-print"><div className="shell row between"><strong>CreoStats</strong><span>Create. Connect. Earn.</span><Link href="/discover">Creator directory</Link></div></footer>
   </body></html>;
 }

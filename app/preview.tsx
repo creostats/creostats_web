@@ -1,4 +1,4 @@
-import { SiteCard } from '@/components/site-card';
+import { ExampleCreatorCard } from '@/components/example-creator-card';
 import { exampleCreator } from '@/lib/example-creator';
 import { themes } from '@/lib/site';
 
@@ -7,7 +7,7 @@ export function Preview() {
     <div className="phone-camera" aria-hidden="true"/>
     <div className="phone-screen" tabIndex={0} role="region" aria-label="Example creator website"
       style={{background:themes[exampleCreator.theme][0]}}>
-      <SiteCard site={exampleCreator} avatarSrc="/profile-art/juli.webp"/>
+      <ExampleCreatorCard/>
     </div>
     <div className="phone-home" aria-hidden="true"/>
   </div>;

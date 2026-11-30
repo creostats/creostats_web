@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { categories, parseSite } from '@/lib/site';
 import { configured, db } from '@/lib/supabase';
+
+export const metadata:Metadata = {
+  title:'Discover Indian Creators',
+  description:'Find Indian creators, browse their portfolios, and discover collaborators for your next campaign.',
+  alternates:{canonical:'/discover'},
+};
 
 export default async function Discover({searchParams}:{searchParams:Promise<{q?:string;category?:string;p?:string}>}) {
   const params = await searchParams;

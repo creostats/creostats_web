@@ -1,13 +1,16 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BarChart3, BriefcaseBusiness, FileText, Link2, QrCode, Search } from 'lucide-react';
+import { BadgeCheck, BarChart3, BriefcaseBusiness, FileText, Link2, QrCode, Search } from 'lucide-react';
 import { categories } from '@/lib/site';
 import { proFeatures, proPlans, proYearlyComparison, proYearlySavings } from '@/lib/pro';
 import { Preview } from './preview';
 import { ClaimLink } from './claim-link';
 
+export const metadata:Metadata = {alternates:{canonical:'/'}};
+
 const features = [
   {icon:Link2,title:'Make one link your home',text:'Create a public website with your own username. Drag blocks into place and publish when your page is ready.'},
-  {icon:FileText,title:'Share your media kit',text:'Give potential collaborators a printable page with your portfolio, rates and creator-reported statistics.'},
+  {icon:FileText,title:'Share your media kit',text:'Share your portfolio, rates, and audience stats in a printable media kit.', upcoming:true},
   {icon:BarChart3,title:'See what people open',text:'Track visits to your published website and clicks through to your linked work.'},
   {icon:QrCode,title:'Take your link offline',text:'Download your website QR code for event signage, packaging or a portfolio.'},
 ];
@@ -22,15 +25,29 @@ export default function Home() {
         <nav className="hero-discovery" aria-label="Creator discovery and hiring">
           <Link href="/discover"><Search size={17} aria-hidden="true"/>Find creators</Link>
           <Link href="/dashboard/sponsor"><BriefcaseBusiness size={17} aria-hidden="true"/>Hire a creator</Link>
+          <Link href="#partners">Brands &amp; Investors</Link>
         </nav>
       </div>
       <Preview/>
     </div></section>
     <section className="shell section stack" id="features"><p className="eyebrow">The creator toolkit</p><h2>A place for everything you make.</h2>
-      <div className="tiles">{features.map(({icon:Icon,title,text})=><article className="card stack" key={title}><span className="feature-icon"><Icon size={22}/></span><h3>{title}</h3><p>{text}</p></article>)}</div>
+      <div className="tiles">{features.map(({icon:Icon,title,text,upcoming})=><article className="card stack" key={title}><span className="feature-icon"><Icon size={22} aria-hidden="true"/></span><h3>{title}</h3><p>{text}</p>
+        {upcoming && <div className="verified-metrics-cue">
+          <span><BadgeCheck size={17} aria-hidden="true"/>API-verified metrics <small>Coming soon</small></span>
+          <p>Verification for YouTube and Instagram audience metrics is planned.</p>
+        </div>}
+      </article>)}</div>
     </section>
     <section className="shell section stack"><p className="eyebrow">Discover creators</p><h2>Find creators by what they make.</h2>
       <div className="row">{categories.map(category=><Link className="pill" key={category} href={'/discover?category='+encodeURIComponent(category)}>{category}</Link>)}</div>
+    </section>
+    <section className="shell section" id="partners">
+      <div className="partner-callout">
+        <div className="stack"><h2>Brands &amp; Investors</h2>
+          <p>Join the priority waitlist for early access to Indian creator partnership opportunities.</p>
+        </div>
+        <Link className="button secondary" href="/partners">Join the partner waitlist</Link>
+      </div>
     </section>
     <section className="shell section stack" id="pricing"><p className="eyebrow">Pricing</p><h2>Start free.</h2>
       <div className="split"><article className="card stack"><h3>Free</h3><p className="price">₹0</p><p>Creator website, themes, media kit, basic analytics and a downloadable website QR code.</p><div><Link className="button" href="/dashboard">Create a website</Link></div></article>
