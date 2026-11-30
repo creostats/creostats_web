@@ -75,7 +75,7 @@ export default async function ProCheckout({searchParams}:{searchParams:Promise<{
         <label>12-digit UTR<input name="utr" inputMode="numeric" pattern="[0-9]{12}" maxLength={12} required/></label>
         <div><button className="button secondary">Submit payment reference</button></div>
       </form>
-    </section> : <p className="card" role="alert">Pro checkout is temporarily unavailable. Please try again later.</p>}
+    </section> : <p className="card" role={payee ? 'alert' : 'status'}>{payee ? 'Pro checkout is temporarily unavailable. Please try again later.' : 'UPI payments are not enabled yet.'}</p>}
     {!!requests.data?.length && <section className="card stack">
       <h2>Payment requests</h2>
       <ul>{requests.data.map(request=><li key={request.id}>{request.plan === 'yearly' ? 'Yearly' : 'Monthly'} · {request.utr} · {request.status}</li>)}</ul>
