@@ -1,0 +1,81 @@
+# CreoStats
+
+Local implementation of the creator acquisition workflow and external checkout listings. Public routes serve only published snapshots. The authenticated dashboard edits drafts. The database owns username allocation, publication and event recording.
+
+## Setup
+
+1. Use Node 24 and run `npm ci`.
+2. Create a Supabase project and apply the SQL files in `supabase/migrations/` in filename order.
+3. Copy `.env.example` to `.env.local` and set the project URL, publishable key and site origin.
+4. In Supabase Auth, add `http://localhost:3000/auth/callback` and your production callback to the redirect allowlist. Enable email sign-in. Enable Google only after configuring its OAuth client with Supabase. For email magic links keep the confirmation URL in the email template.
+5. Run `npm run dev` and open http://localhost:3000.
+
+## Routes and permissions
+
+- `/` marketing and product previews.
+- `/discover` public directory of published, opted-in profiles.
+- `/login` email magic link and Google sign-in.
+- `/dashboard` authenticated creator onboarding, editing, publishing, downloads and basic metrics.
+- `/:username` public website. `/:username/media-kit` public printable media kit.
+- `/:username/:slug` scoped redirect for published custom links.
+- `/dashboard/qr` authenticated website and link QR downloads.
+- `/dashboard/store` creator-owned external checkout listings with database-enforced limits of one for Free and five for Pro.
+- `/:username/product/:product` public product detail and tracked checkout redirect for published listings on published sites.
+
+## Verification
+
+Run `npm run typecheck` and `npm run build`. With Supabase configured, sign in as two different users. Create a website, change its draft and confirm the public page updates only after publishing. Confirm a second user cannot query or update the first user's draft or read their metrics. Open a public link and check the creator dashboard event totals.
+
+## Deployment
+
+Connect creostats.com to your deployment host, set NEXT_PUBLIC_SITE_URL to https://creostats.com in production, and add https://creostats.com/auth/callback to the Supabase Auth redirect allowlist. Apply the migrations to a dedicated Supabase project, set the three environment variables on a Node-capable Next.js host, and run `npm ci`, `npm run build` and `npm start`. Set the production origin and Auth callback before inviting users.
+
+## Remaining scope
+
+UPI orders, manual verification, private delivery, sponsorship campaigns, sponsor accounts, messaging, moderation, account export and deletion, and advanced analytics require implementation. The current schema covers creator websites, basic events and external checkout listings. The editor supports link, heading and text blocks with manual draft saving. Public analytics event calls require abuse controls before opening the platform to general traffic. Commerce needs an atomic order state machine, private storage and expiring entitlements. Sponsorship needs participant-scoped records. Commercial launch requires content and outreach abuse controls, privacy and legal review, integration testing, and operating procedures. Custom domains and automatic subscription billing remain future functionality.
+
+Optional YouTube subscriber lookup: enable YouTube Data API v3 for your Google project and add an API-restricted key as YOUTUBE_DATA_API_KEY in .env.local or Vercel. Use the creator editor’s Fetch subscriber count button on a YouTube or Shorts link. Paste a channel URL for the lookup. Counts are then saved like manually entered counts and remain editable.
+
+## Creator customization
+
+Apply the creator customization migration before using image uploads. Profiles support PNG, JPEG and WebP images up to 900 KB. Images are stored in the public creator-media bucket so visitors can see them on published pages.
+
+### Pro payment review
+
+Creators open `/dashboard/pro`, pay INR 99 monthly or INR 999 yearly via UPI to `PLATFORM_UPI_ID`, and submit the UTR. Find pending requests in `public.creator_pro_requests` in Supabase. Match the UTR and amount to the credit in the receiving bank or UPI history before approving.
+
+Run the matching command in Supabase SQL Editor with the actual request ID. Approval records the decision and grants or extends Pro in one transaction.
+
+```sql
+select public.review_creator_pro_request('<request-id>', 'approved', 9900);
+-- Use 99900 for a verified yearly payment.
+select public.review_creator_pro_request('<request-id>', 'rejected');
+```
+
+### Sponsor verification
+
+Sponsors choose Hire a creator on the homepage, sign in, and submit their brand and website in the sponsor dashboard. Review pending rows in public.sponsor_verification_requests using Supabase. Confirm that the sponsor account represents the brand before approving.
+
+Run the appropriate command in Supabase SQL Editor with the request ID.
+
+```sql
+select public.review_sponsor_verification('<request-id>', 'approved');
+select public.review_sponsor_verification('<request-id>', 'rejected');
+```
+
+Approval grants posting access. Paid briefs require at least INR 500 per creator, a headcount, deliverables, and a private contact email. Barter briefs specify what each creator receives. Applications close when the sponsor fills the requested headcount. Selected creators see the sponsor contact email in their workspace. Creators get 10 monthly Connects (IST) and spend those first. Paid campaign applications cost 2, 4, 6, 8, 10, or 15 Connects based on the advertised budget per creator. Barter and older briefs with unstructured budgets cost 2 Connects. Purchased Connects carry over.
+
+### Connect purchase review
+
+Creators buy packs of 2 Connects for INR 10 per pack through the sponsorship dashboard. Find the pending UTR in public.creator_connect_purchase_requests, verify it against the receiving UPI account, and run the matching command with the request ID and verified amount in paise. For example, INR 10 is 1000 paise.
+
+```sql
+select public.review_connect_purchase('<request-id>', 'approved', 1000);
+select public.review_connect_purchase('<request-id>', 'rejected');
+```
+
+Approved Pro and Connect purchases share a registry to keep a UTR from being credited twice.
+
+### Auto-updating YouTube media kit
+
+Set YOUTUBE_DATA_API_KEY on the server, add a public YouTube channel link under Links, and enable automatic stats under Media kit before publishing. The public kit reads YouTube data with a one-hour cache. Engagement uses likes and comments divided by views across up to 10 recent public videos with available counts. Instagram, TikTok, and YouTube demographics require provider permissions and account connections.

@@ -1,0 +1,50 @@
+import Link from 'next/link';
+import { BarChart3, BriefcaseBusiness, FileText, Link2, QrCode, Search } from 'lucide-react';
+import { categories } from '@/lib/site';
+import { proFeatures, proPlans, proYearlyComparison, proYearlySavings } from '@/lib/pro';
+import { Preview } from './preview';
+import { ClaimLink } from './claim-link';
+
+const features = [
+  {icon:Link2,title:'Make one link your home',text:'Create a public website with your own username. Drag blocks into place and publish when your page is ready.'},
+  {icon:FileText,title:'Share your media kit',text:'Give potential collaborators a printable page with your portfolio, rates and creator-reported statistics.'},
+  {icon:BarChart3,title:'See what people open',text:'Track visits to your published website and clicks through to your linked work.'},
+  {icon:QrCode,title:'Take your link offline',text:'Download your website QR code for event signage, packaging or a portfolio.'},
+];
+
+export default function Home() {
+  return <main className="landing">
+    <section className="hero"><div className="shell hero-inner">
+      <div className="hero-copy stack"><p className="eyebrow">Create. Connect. Earn.</p>
+        <h1>Your entire creator business <em>in one link.</em></h1>
+        <p className="lead">Build your website, share your media kit and help brands find your work. Start with a free link you can make your own.</p>
+        <ClaimLink/>
+        <nav className="hero-discovery" aria-label="Creator discovery and hiring">
+          <Link href="/discover"><Search size={17} aria-hidden="true"/>Find creators</Link>
+          <Link href="/dashboard/sponsor"><BriefcaseBusiness size={17} aria-hidden="true"/>Hire a creator</Link>
+        </nav>
+      </div>
+      <Preview/>
+    </div></section>
+    <section className="shell section stack" id="features"><p className="eyebrow">The creator toolkit</p><h2>A place for everything you make.</h2>
+      <div className="tiles">{features.map(({icon:Icon,title,text})=><article className="card stack" key={title}><span className="feature-icon"><Icon size={22}/></span><h3>{title}</h3><p>{text}</p></article>)}</div>
+    </section>
+    <section className="shell section stack"><p className="eyebrow">Discover creators</p><h2>Find creators by what they make.</h2>
+      <div className="row">{categories.map(category=><Link className="pill" key={category} href={'/discover?category='+encodeURIComponent(category)}>{category}</Link>)}</div>
+    </section>
+    <section className="shell section stack" id="pricing"><p className="eyebrow">Pricing</p><h2>Start free.</h2>
+      <div className="split"><article className="card stack"><h3>Free</h3><p className="price">₹0</p><p>Creator website, themes, media kit, basic analytics and a downloadable website QR code.</p><div><Link className="button" href="/dashboard">Create a website</Link></div></article>
+      <article className="card stack"><h3>Pro</h3>
+        <p className="price">₹{proPlans.monthly.price} <small>/ month</small></p>
+        <p><s>₹{proYearlyComparison.toLocaleString('en-IN')}</s> <strong>₹{proPlans.yearly.price} per year</strong> · Save {proYearlySavings}%</p>
+        <p><strong>Everything in Free, plus</strong></p>
+        <ul>{proFeatures.map(feature=><li key={feature.name}>{feature.name}</li>)}</ul>
+        <div><Link className="button" href="/dashboard/pro">Get Pro</Link></div></article></div>
+    </section>
+    <section className="shell section stack"><h2>Frequently asked questions</h2>
+      <details><summary>Can I edit my website before publishing?</summary><p>Yes. Save your changes as a private draft. The public website updates when you publish.</p></details>
+      <details><summary>Can sponsors find my profile?</summary><p>Turn on discovery in your website editor and publish to appear in the public directory.</p></details>
+      <details><summary>How do payments work?</summary><p>CreoStats charges no platform sales commission. Link an approved external checkout to a product listing. Your checkout provider handles payment and delivery, and may charge its own fees. Direct UPI with manual verification is planned.</p></details>
+    </section>
+  </main>;
+}
