@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
+import { policyLinks } from '@/components/policy-page';
 import { configured, db, origin } from '@/lib/supabase';
 export default async function sitemap():Promise<MetadataRoute.Sitemap> {
-  const routes:MetadataRoute.Sitemap = ['/','/partners'].map(path=>({url:new URL(path,origin).href}));
+  const routes:MetadataRoute.Sitemap = ['/','/partners',...policyLinks.map(link=>link.href)].map(path=>({url:new URL(path,origin).href}));
   if (!configured) return routes;
   const client = await db();
   for (let offset=0; offset<49_000; offset+=500) {

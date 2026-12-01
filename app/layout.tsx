@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { policyLinks } from '@/components/policy-page';
 import { WorkspacePicker } from '@/components/workspace-picker';
 import { GoogleTagManager } from '@/components/google-tag-manager';
 import { origin } from '@/lib/supabase';
@@ -48,6 +49,11 @@ export default function Layout({children}:{children:React.ReactNode}) {
     </nav></header>
     {children}
     <GoogleTagManager/>
-    <footer className="footer no-print"><div className="shell row between"><strong>CreoStats</strong><span>Create. Connect. Earn.</span></div></footer>
+    <footer className="footer no-print"><div className="shell row between">
+      <strong>CreoStats</strong>
+      <nav className="row footer-policy-links" aria-label="Policies and contact">
+        {policyLinks.map(({href,label})=><Link key={href} href={href}>{label}</Link>)}
+      </nav>
+    </div></footer>
   </body></html>;
 }

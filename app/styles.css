@@ -96,6 +96,9 @@ a.profile-link:hover { text-decoration:underline; }
 details { border-bottom:1px solid var(--border); padding:.8rem 0; }
 details p { padding-top:.75rem; }
 .footer { border-top:1px solid var(--border); padding:1.65rem 0; }
+.footer-policy-links a { font-size:.9rem; }
+.policy-page h1 { font-size:clamp(2rem,6vw,3.2rem); }
+.policy-page h2 { font-size:1.3rem; letter-spacing:-.01em; }
 label { display:grid; gap:.35rem; font-weight:650; }
 input:not([type="checkbox"]), textarea, select { width:100%; padding:.6rem .7rem; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
 .check { display:flex; align-items:center; gap:.6rem; }
