@@ -82,18 +82,18 @@ select public.review_sponsor_verification('<request-id>', 'approved');
 select public.review_sponsor_verification('<request-id>', 'rejected');
 ```
 
-Approval grants posting access. Paid briefs require at least INR 500 per creator, a headcount, deliverables, and a private contact email. Barter briefs specify what each creator receives. Applications close when the sponsor fills the requested headcount. Selected creators see the sponsor contact email in their workspace. Creators get 10 monthly Connects (IST) and spend those first. Paid campaign applications cost 2, 4, 6, 8, 10, or 15 Connects based on the advertised budget per creator. Barter and older briefs with unstructured budgets cost 2 Connects. Purchased Connects carry over.
+Approval grants posting access. Paid briefs require at least INR 500 per creator, a headcount, deliverables, and a private contact email. Barter briefs specify what each creator receives. Applications close when the sponsor fills the requested headcount. Selected creators see the sponsor contact email in their workspace. Creators get 10 monthly Pitches (IST) and spend those first. Paid campaign applications cost 2, 4, 6, 8, 10, or 15 Pitches based on the advertised budget per creator. Barter and older briefs with unstructured budgets cost 2 Pitches. Purchased Pitches carry over.
 
-### Connect purchase review
+### Pitch purchase review
 
-Creators buy packs of 2 Connects for INR 10 per pack through the sponsorship dashboard. Find the pending UTR in public.creator_connect_purchase_requests, verify it against the receiving UPI account, and run the matching command with the request ID and verified amount in paise. For example, INR 10 is 1000 paise.
+Creators buy packs of 2 Pitches for INR 10 per pack through the sponsorship dashboard. Find the pending UTR in public.creator_connect_purchase_requests, verify it against the receiving UPI account, and run the matching command with the request ID and verified amount in paise. For example, INR 10 is 1000 paise.
 
 ```sql
 select public.review_connect_purchase('<request-id>', 'approved', 1000);
 select public.review_connect_purchase('<request-id>', 'rejected');
 ```
 
-Approved Pro and Connect purchases share a registry to keep a UTR from being credited twice.
+Approved Pro and Pitch purchases share a registry to keep a UTR from being credited twice.
 
 ### Partner waitlist
 

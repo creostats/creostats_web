@@ -16,7 +16,7 @@ export default function RefundsPage() {
     </section>
     <section className="stack">
       <h2>Payment problems and refund requests</h2>
-      <p>If you were charged twice, paid the wrong amount, or your paid Pro plan or Connects did not appear, email <SupportEmail/>. Include your account email, purchase date, amount, and payment reference so we can review it. If a refund is approved, we’ll confirm the refund method and expected timing by email.</p>
+      <p>If you were charged twice, paid the wrong amount, or your paid Pro plan or Pitches did not appear, email <SupportEmail/>. Include your account email, purchase date, amount, and payment reference so we can review it. If a refund is approved, we’ll confirm the refund method and expected timing by email.</p>
     </section>
     <section className="stack">
       <h2>Creator storefront purchases</h2>

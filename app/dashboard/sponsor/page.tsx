@@ -87,7 +87,7 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
               <strong>{project.open ? 'Open' : selected >= project.creators_needed ? 'Filled' : 'Closed'}</strong>
             </div>
             <p>{project.brand} | {project.deal_type === 'barter' ? 'Barter offer' : 'Paid budget'} | {sponsorBudgetText(project.budget_per_creator_inr,project.budget)}</p>
-            <p>{selected} of {project.creators_needed} creators selected · {project.connect_cost} Connects to apply</p>
+            <p>{selected} of {project.creators_needed} creators selected · {project.connect_cost} Pitches to apply</p>
             <p className="preserve">{project.brief}</p>
             <div className="row between">
               <strong>{applications.length} {applications.length === 1 ? 'application' : 'applications'}</strong>

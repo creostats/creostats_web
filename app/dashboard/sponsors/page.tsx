@@ -5,8 +5,8 @@ import { applyCampaign } from './actions';
 
 const messages:Record<string,string> = {
   'sponsor-only':'Campaign posting is available to approved sponsors.',
-  posted:'Campaign published.', applied:'Application sent. The listed Connects were used.',
-  balance:'You do not have enough Connects for this campaign.', duplicate:'You already applied to this campaign.',
+  posted:'Campaign published.', applied:'Application sent. The listed Pitches were used.',
+  balance:'You do not have enough Pitches for this campaign.', duplicate:'You already applied to this campaign.',
   creator:'Create your creator website before applying.', closed:'This campaign is closed.',
   invalid:'Check the required fields.', failed:'Something went wrong. Try again.',
 };
@@ -30,12 +30,12 @@ export default async function Sponsors({searchParams}:{searchParams:Promise<{sta
 
   return <main className="shell narrow stack workspace-surface">
     <nav className="row"><Link href="/dashboard">Creator dashboard</Link><Link href="/dashboard/sponsor">Sponsor dashboard</Link></nav>
-    <div className="row between"><h1>Sponsors</h1><strong>{remaining ?? '—'} Connects</strong></div>
+    <div className="row between"><h1>Sponsors</h1><strong>{remaining ?? '—'} Pitches</strong></div>
     <div className="row between">
       <p>{balance.data ? balance.data.monthly+' monthly + '+balance.data.purchased+' purchased' : 'Connect balance unavailable'}</p>
-      <Link className="button" href="/dashboard/sponsors/connects">Buy Connects</Link>
+      <Link className="button" href="/dashboard/sponsors/pitches">Buy Pitches</Link>
     </div>
-    <p>Your 10 monthly Connects reset on the 1st at midnight IST and are used first. Purchased Connects carry over. Each campaign shows its application cost.</p>
+    <p>Pitches are credits for applying to sponsorships. Your 10 monthly Pitches reset on the 1st at midnight IST and are used first. Purchased Pitches carry over. Each campaign shows its application cost.</p>
     {status && messages[status] && <p role="status">{messages[status]}</p>}
     {(campaigns.error || applications.error || balance.error || selections.error) && <p role="alert">Some sponsorship information could not load.</p>}
     {!!selectedProjects.length && <section className="stack" aria-labelledby="selected-sponsor-projects">
@@ -58,12 +58,12 @@ export default async function Sponsors({searchParams}:{searchParams:Promise<{sta
       {available.map(campaign=><article className="card stack" key={campaign.id}>
         <p className="eyebrow">{campaign.brand}</p><h3>{campaign.title}</h3>
         <p className="preserve">{campaign.brief}</p><strong>{campaign.deal_type === 'barter' ? 'Barter offer' : 'Paid budget'} · {sponsorBudgetText(campaign.budget_per_creator_inr,campaign.budget)}</strong>
-        <p>Looking for {campaign.creators_needed} {campaign.creators_needed === 1 ? "creator" : "creators"} · {campaign.connect_cost} Connects to apply</p>
+        <p>Looking for {campaign.creators_needed} {campaign.creators_needed === 1 ? "creator" : "creators"} · {campaign.connect_cost} Pitches to apply</p>
         {mine.some(row=>row.opportunity_id === campaign.id) ? <p>Application sent</p> :
           <form className="stack" action={applyCampaign}>
             <input type="hidden" name="opportunity" value={campaign.id}/>
             <label>Your proposal<textarea name="pitch" required maxLength={1500} rows={3}/></label>
-            <div><button className="button" disabled={remaining === null || remaining < campaign.connect_cost}>Apply · {campaign.connect_cost} Connects</button></div>
+            <div><button className="button" disabled={remaining === null || remaining < campaign.connect_cost}>Apply · {campaign.connect_cost} Pitches</button></div>
           </form>}
       </article>)}
     </section>

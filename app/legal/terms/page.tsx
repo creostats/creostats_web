@@ -18,7 +18,7 @@ export default function TermsPage() {
     </section>
     <section className="stack">
       <h2>CreoStats purchases</h2>
-      <p>CreoStats Pro costs ₹{proPlans.monthly.price} for one month or ₹{proPlans.yearly.price} for one year. Each payment covers the selected term and renewal is manual. Connects are credits used to apply for eligible sponsorship opportunities. See the <Link href="/legal/refunds">Refund &amp; Cancellation Policy</Link> for purchase terms.</p>
+      <p>CreoStats Pro costs ₹{proPlans.monthly.price} for one month or ₹{proPlans.yearly.price} for one year. Each payment covers the selected term and renewal is manual. Pitches are credits used to apply for eligible sponsorship opportunities. See the <Link href="/legal/refunds">Refund &amp; Cancellation Policy</Link> for purchase terms.</p>
     </section>
     <section className="stack">
       <h2>Creator stores and sponsorships</h2>
