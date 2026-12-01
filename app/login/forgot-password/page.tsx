@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PendingSubmit } from '@/components/pending-submit';
 import { configured } from '@/lib/supabase';
 import { requestReset, resetPassword } from './actions';
 
@@ -21,14 +22,14 @@ export default async function ForgotPassword({searchParams}:{searchParams:Promis
       <form action={enteringCode ? resetPassword : requestReset} className="stack">
         <label>Account email<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>
         {enteringCode && <>
-          <label>Reset code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" maxLength={10} required/></label>
+          <label>Reset code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label>
           <label>New password<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={256} required/></label>
           <label>Confirm new password<input name="confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={256} required/></label>
         </>}
-        <div><button className="button">{enteringCode ? 'Reset password' : 'Send reset code'}</button></div>
+        <div><PendingSubmit pendingLabel={enteringCode ? 'Resetting password…' : 'Sending code…'}>{enteringCode ? 'Reset password' : 'Send reset code'}</PendingSubmit></div>
       </form>
       {enteringCode && <Link href="/login/forgot-password">Request a new code</Link>}
     </>}
-    <Link href="/login?method=password">Back to sign in</Link>
+    <Link href="/login">Back to sign in</Link>
   </div></main>;
 }

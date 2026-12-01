@@ -1,4 +1,5 @@
 'use server';
+
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
@@ -6,127 +7,81 @@ import { usernameSchema } from '@/lib/site';
 import { configured, db, origin } from '@/lib/supabase';
 import { codeRequestCookie, readCodeRequest, type CodeRequest } from './code-state';
 
-export async function signIn(form: FormData) {
-  const sponsor = form.get('workspace') === 'sponsor';
-  if (!configured) redirect(sponsor ? '/login?status=setup&workspace=sponsor' : '/login?status=setup');
-  const client = await db();
-  const username = sponsor ? undefined : usernameSchema.safeParse(form.get('username')).data;
-  const callback = new URL('/auth/callback', origin);
-  const jar = await cookies();
-  if (username) {
-    jar.set('linkcreova_claim', username, {
-      httpOnly: true, sameSite: 'lax', secure: callback.protocol === 'https:', path: '/', maxAge: 3600,
-    });
-  } else {
-    jar.delete('linkcreova_claim');
-  }
-  if (sponsor) {
-    jar.set('linkcreova_workspace','sponsor',{httpOnly:true,sameSite:'lax',secure:callback.protocol === 'https:',path:'/',maxAge:3600});
-  } else {
-    jar.delete('linkcreova_workspace');
-  }
-  const signingUp = form.get('mode') === 'signup';
-  const statusUrl = (status: string) =>
-    '/login?' + new URLSearchParams({status, ...(form.get('provider') !== 'google' ? {method:'password'} : {}), ...(sponsor ? {workspace:'sponsor'} : {}), ...(username ? {username} : {}), ...(signingUp ? {mode: 'signup'} : {})});
-  if (form.get('provider') === 'google') {
-    const {data,error} = await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:callback.href}});
-    if (error || !data.url) redirect(statusUrl('google'));
-    redirect(data.url);
-  }
-  const email = z.email().safeParse(form.get('email'));
-  if (!email.success) redirect(statusUrl('email'));
-  const password = form.get('password');
-  if (typeof password !== 'string' || !password || password.length > 256 || (signingUp && password.length < 8)) {
-    redirect(statusUrl('password'));
-  }
+type LoginIntent = Pick<CodeRequest,'sponsor'|'username'>;
 
-  if (signingUp) {
-    const {data,error} = await client.auth.signUp({
-      email:email.data,
-      password,
-      options:{emailRedirectTo:callback.href},
-    });
-    if (error) redirect(statusUrl('signup-failed'));
-    if (!data.session) redirect(statusUrl('confirm'));
-  } else {
-    const {error} = await client.auth.signInWithPassword({email:email.data,password});
-    if (error) redirect(statusUrl(error.code === 'email_not_confirmed' ? 'confirm' : 'credentials'));
-  }
-
-  jar.delete('linkcreova_claim');
-  jar.delete('linkcreova_workspace');
-  jar.delete(codeRequestCookie);
-  if (sponsor) redirect('/dashboard/sponsor');
-  redirect(username ? '/dashboard?' + new URLSearchParams({username}) : '/dashboard');
-}
-type LoginIntent = Pick<CodeRequest,'sponsor'|'username'|'signup'>;
-
-function codeUrl(intent:LoginIntent,status:string,enterCode=false) {
+function loginUrl(intent:LoginIntent,status:string,mode?:'signup'|'code') {
   const params = new URLSearchParams({status});
-  if (enterCode) params.set('step','code');
-  if (intent.signup) params.set('mode','signup');
+  if (mode === 'signup') params.set('mode','signup');
+  if (mode === 'code') params.set('step','code');
   if (intent.sponsor) params.set('workspace','sponsor');
   else if (intent.username) params.set('username',intent.username);
   return '/login?'+params;
 }
 
-async function deliverCode(request:CodeRequest,resend=false) {
-  if (!configured) redirect(codeUrl(request,'setup'));
-  const client = await db();
-  const {error} = await client.auth.signInWithOtp({
-    email:request.email,
-    options:{shouldCreateUser:true,emailRedirectTo:new URL('/auth/callback',origin).href},
-  });
-  if (error) {
-    const limited = error.status === 429 || error.code === 'over_email_send_rate_limit';
-    redirect(codeUrl(request,limited ? 'code-rate' : 'code-send-failed',resend));
-  }
+async function requestVerification(request:CodeRequest,status:string):Promise<never> {
   const jar = await cookies();
   jar.set(codeRequestCookie,JSON.stringify(request),{
     httpOnly:true,sameSite:'lax',secure:new URL(origin).protocol === 'https:',path:'/',maxAge:3600,
   });
-  if (request.username) {
-    jar.set('linkcreova_claim',request.username,{
-      httpOnly:true,sameSite:'lax',secure:new URL(origin).protocol === 'https:',path:'/',maxAge:3600,
-    });
-  } else jar.delete('linkcreova_claim');
-  if (request.sponsor) {
-    jar.set('linkcreova_workspace','sponsor',{
-      httpOnly:true,sameSite:'lax',secure:new URL(origin).protocol === 'https:',path:'/',maxAge:3600,
-    });
-  } else jar.delete('linkcreova_workspace');
-  redirect(codeUrl(request,'code-sent',true));
+  redirect(loginUrl(request,status,'code'));
 }
 
-export async function sendLoginCode(form:FormData) {
-  const sponsor = form.get('workspace') === 'sponsor';
-  const username = sponsor ? undefined : usernameSchema.safeParse(form.get('username')).data;
-  const email = z.string().trim().toLowerCase().max(254).pipe(z.email()).safeParse(form.get('email'));
-  const intent = {sponsor,username,signup:form.get('mode') === 'signup'};
-  if (!email.success) redirect(codeUrl(intent,'email'));
-  await deliverCode({email:email.data,...intent});
-}
-
-export async function resendLoginCode() {
-  const request = await readCodeRequest();
-  if (!request) redirect('/login?status=code-session');
-  await deliverCode(request,true);
-}
-
-export async function verifyLoginCode(form:FormData) {
-  const request = await readCodeRequest();
-  if (!request || !configured) redirect('/login?status=code-session');
-  const token = z.string().trim().regex(/^[0-9]{6,10}$/).safeParse(form.get('code'));
-  if (!token.success) redirect(codeUrl(request,'code-format',true));
-  const client = await db();
-  const {data,error} = await client.auth.verifyOtp({email:request.email,token:token.data,type:'email'});
-  if (error || !data.session) {
-    redirect(codeUrl(request,error?.status === 429 ? 'code-rate' : 'code-invalid',true));
-  }
+async function enterWorkspace(intent:LoginIntent):Promise<never> {
   const jar = await cookies();
   jar.delete(codeRequestCookie);
   jar.delete('linkcreova_claim');
   jar.delete('linkcreova_workspace');
-  if (request.sponsor) redirect('/dashboard/sponsor');
-  redirect(request.username ? '/dashboard?'+new URLSearchParams({username:request.username}) : '/dashboard');
+  if (intent.sponsor) redirect('/dashboard/sponsor');
+  redirect(intent.username ? '/dashboard?'+new URLSearchParams({username:intent.username}) : '/dashboard');
+}
+
+export async function signIn(form:FormData) {
+  const sponsor = form.get('workspace') === 'sponsor';
+  const username = sponsor ? undefined : usernameSchema.safeParse(form.get('username')).data;
+  const intent = {sponsor,username};
+  const signingUp = form.get('mode') === 'signup';
+  const mode = signingUp ? 'signup' : undefined;
+  if (!configured) redirect(loginUrl(intent,'setup',mode));
+
+  const email = z.string().trim().toLowerCase().max(254).pipe(z.email()).safeParse(form.get('email'));
+  if (!email.success) redirect(loginUrl(intent,'email',mode));
+  const password = z.string().min(signingUp ? 8 : 1).max(256).safeParse(form.get('password'));
+  if (!password.success) redirect(loginUrl(intent,signingUp ? 'signup-password' : 'password',mode));
+
+  const client = await db();
+  if (signingUp) {
+    const {data,error} = await client.auth.signUp({email:email.data,password:password.data});
+    if (error) redirect(loginUrl(intent,error.status === 429 ? 'rate' : 'signup-failed',mode));
+    if (data.session) {
+      await client.auth.signOut({scope:'local'});
+      redirect(loginUrl(intent,'setup',mode));
+    }
+    await requestVerification({...intent,email:email.data},'code-sent');
+  }
+
+  const {error} = await client.auth.signInWithPassword({email:email.data,password:password.data});
+  if (error?.status === 429) redirect(loginUrl(intent,'rate'));
+  if (error?.code === 'email_not_confirmed') await requestVerification({...intent,email:email.data},'confirm');
+  if (error) redirect(loginUrl(intent,'credentials'));
+  await enterWorkspace(intent);
+}
+
+export async function resendSignupCode() {
+  const request = await readCodeRequest();
+  if (!request || !configured) redirect('/login?status=code-session');
+  const client = await db();
+  const {error} = await client.auth.resend({type:'signup',email:request.email});
+  if (error) redirect(loginUrl(request,error.status === 429 ? 'rate' : 'code-send-failed','code'));
+  redirect(loginUrl(request,'code-sent','code'));
+}
+
+export async function verifySignupCode(form:FormData) {
+  const request = await readCodeRequest();
+  if (!request || !configured) redirect('/login?status=code-session');
+  const token = z.string().trim().regex(/^[0-9]{6}$/).safeParse(form.get('code'));
+  if (!token.success) redirect(loginUrl(request,'code-format','code'));
+  const client = await db();
+  const {data,error} = await client.auth.verifyOtp({email:request.email,token:token.data,type:'signup'});
+  if (error || !data.session) redirect(loginUrl(request,error?.status === 429 ? 'rate' : 'code-invalid','code'));
+  await enterWorkspace(request);
 }

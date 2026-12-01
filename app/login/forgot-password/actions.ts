@@ -19,7 +19,7 @@ export async function requestReset(form: FormData) {
 
 export async function resetPassword(form: FormData) {
   const email = emailSchema.safeParse(form.get('email'));
-  const token = z.string().trim().regex(/^[0-9]{6,10}$/).safeParse(form.get('code'));
+  const token = z.string().trim().regex(/^[0-9]{6}$/).safeParse(form.get('code'));
   const password = z.string().min(8).max(256).safeParse(form.get('password'));
   if (!configured || !email.success || !token.success) redirect(path+'?step=code&status=invalid');
   if (!password.success || password.data !== form.get('confirmation')) redirect(path+'?step=code&status=password');
@@ -32,5 +32,5 @@ export async function resetPassword(form: FormData) {
   const {error:updateError} = await client.auth.updateUser({password:password.data});
   await client.auth.signOut({scope:'local'});
   if (updateError) redirect(path+'?status=update');
-  redirect('/login?method=password&status=password-updated');
+  redirect('/login?status=password-updated');
 }

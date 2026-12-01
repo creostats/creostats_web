@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
       response.cookies.delete('linkcreova_claim');
       response.cookies.delete('linkcreova_workspace');
       response.cookies.delete('creostats_email_code');
+      response.cookies.delete('creostats_signup_code');
       return response;
     }
   }

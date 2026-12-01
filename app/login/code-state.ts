@@ -2,11 +2,10 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { usernameSchema } from '@/lib/site';
 
-export const codeRequestCookie = 'creostats_email_code';
+export const codeRequestCookie = 'creostats_signup_code';
 const codeRequestSchema = z.object({
   email:z.email().max(254),
   sponsor:z.boolean(),
-  signup:z.boolean().optional(),
   username:usernameSchema.optional(),
 });
 export type CodeRequest = z.infer<typeof codeRequestSchema>;

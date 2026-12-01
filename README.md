@@ -7,14 +7,14 @@ Local implementation of the creator acquisition workflow and external checkout l
 1. Use Node 24 and run `npm ci`.
 2. Create a Supabase project and apply the SQL files in `supabase/migrations/` in filename order.
 3. Copy `.env.example` to `.env.local` and set the project URL, publishable key and site origin.
-4. In Supabase Auth, add `http://localhost:3000/auth/callback` and your production callback to the redirect allowlist. Enable email sign-in. Enable Google only after configuring its OAuth client with Supabase. For email magic links keep the confirmation URL in the email template.
+4. In Supabase Auth, add `http://localhost:3000/auth/callback` and your production callback to the redirect allowlist. Enable email sign-in. Configure password sign-in and email verification as described below.
 5. Run `npm run dev` and open http://localhost:3000.
 
 ## Routes and permissions
 
 - `/` marketing and product previews.
 - `/discover` public directory of published, opted-in profiles.
-- `/login` email magic link and Google sign-in.
+- `/login` email and password sign-in, signup verification, and password recovery.
 - `/dashboard` authenticated creator onboarding, editing, publishing, downloads and basic metrics.
 - `/:username` public website. `/:username/media-kit` public printable media kit.
 - `/:username/:slug` scoped redirect for published custom links.
@@ -30,21 +30,18 @@ Run `npm run typecheck` and `npm run build`. With Supabase configured, sign in a
 
 Connect creostats.com to your deployment host, set NEXT_PUBLIC_SITE_URL to https://creostats.com in production, and add https://creostats.com/auth/callback to the Supabase Auth redirect allowlist. Apply the migrations to a dedicated Supabase project, set the three environment variables on a Node-capable Next.js host, and run `npm ci`, `npm run build` and `npm start`. Set the production origin and Auth callback before inviting users.
 
-## Email sign-in codes
+## Password sign-in and email verification
 
-In the Supabase dashboard, open Authentication > Email Templates > Magic Link. Set the subject to Your CreoStats sign-in code and use a body such as:
+Before deploying the password-only sign-in screens, configure Supabase Auth:
 
-    <p>Your CreoStats sign-in code is <strong>{{ .Token }}</strong>.</p>
+1. In Authentication > Sign In / Providers > Email, enable Confirm email and set the email OTP length to 6. Disable Google if it was previously enabled.
+2. Under Authentication > Emails > Templates > Confirm sign up, use the subject `Verify your CreoStats email` and the body `<p>Your CreoStats verification code is <strong>{{ .Token }}</strong>.</p>`.
+3. Under Reset password, use the subject `Your CreoStats password reset code` and the body `<p>Your CreoStats password reset code is <strong>{{ .Token }}</strong>.</p>`.
+4. Under Authentication > Rate Limits, review the Token endpoint limit. It covers password sign-ins and refresh requests. Monitor sign-in and refresh errors before tightening it further.
 
-Remove the ConfirmationURL from this template to send a code instead of a sign-in link. For public signups, configure custom SMTP in Supabase Auth. Supabase's default email service is limited to project team addresses. Test a first-time account and an existing account after saving the template.
+Custom SMTP must be enabled for public email delivery. Existing email-code or Google users without a password can use Forgot password to set one on their existing account.
 
-## Password reset codes
-
-In Supabase, open Authentication > Emails > Templates > Reset password. Set the subject to Your CreoStats password reset code and replace the body with:
-
-    <p>Your CreoStats password reset code is <strong>{{ .Token }}</strong>.</p>
-
-Save the template before testing password recovery.
+Test creator and sponsor signup, confirmation, password sign-in, and recovery. Verify Supabase 429 responses show the wait message in the app.
 
 ## Google Analytics and Search Console
 

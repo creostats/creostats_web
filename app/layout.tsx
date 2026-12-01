@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { WorkspacePicker } from '@/components/workspace-picker';
 import { GoogleTagManager } from '@/components/google-tag-manager';
 import { origin } from '@/lib/supabase';
 import '@fontsource-variable/inter';
@@ -43,13 +44,7 @@ export default function Layout({children}:{children:React.ReactNode}) {
     <header className="topbar no-print"><nav className="shell nav-inner" aria-label="Main navigation">
       <Link className="logo" href="/"><img className="logo-icon" src="/creostats-logo.png" width={40} height={40} alt=""/>CreoStats<span>.</span></Link>
       <div className="nav-links"><Link href="/#features">Features</Link><Link href="/discover">Discover</Link><Link href="/#pricing">Pricing</Link></div>
-      <details className="workspace-picker">
-        <summary className="button secondary">Workspace <span aria-hidden="true">▾</span></summary>
-        <div className="workspace-options">
-          <a href="/dashboard">Creator workspace</a>
-          <a href="/dashboard/sponsor">Sponsor workspace</a>
-        </div>
-      </details>
+      <WorkspacePicker/>
     </nav></header>
     {children}
     <GoogleTagManager/>
