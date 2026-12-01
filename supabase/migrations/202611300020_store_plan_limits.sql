@@ -18,7 +18,7 @@ begin
 
   if tg_op = 'INSERT' then
     if (select count(*) from public.external_products where username = new.username)
-        >= case when has_pro then 5 else 1 end then
+        >= (case when has_pro then 5 else 1 end) then
       raise exception 'Store listing limit reached' using errcode = 'LC003';
     end if;
   elsif not has_pro and exists (
