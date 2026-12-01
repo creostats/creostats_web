@@ -13,7 +13,7 @@ export function WorkspacePicker() {
     <summary className="button secondary">Workspace <span aria-hidden="true">▾</span></summary>
     <div className="workspace-options">
       <Link href="/dashboard" onNavigate={close}>Creator workspace</Link>
-      <Link href="/dashboard/sponsor" onNavigate={close}>Sponsor workspace</Link>
+      <Link href="/dashboard/sponsor" prefetch={false} onNavigate={close}>Sponsor workspace</Link>
     </div>
   </details>;
 }

@@ -1,10 +1,11 @@
 import type { CSSProperties } from 'react';
+import { FeaturedCards } from './featured-cards';
 import { ShareProfile } from './share-profile';
 import { youtubeThumbnail } from '@/lib/youtube-thumbnail';
 import { Globe, Mail, ShoppingBag, Play, Coffee, Megaphone, Sparkles, Gift, Star, Link2 } from 'lucide-react';
 import { siDribbble, siFacebook, siGithub, siGoogleplay, siInstagram, siTelegram, siTiktok, siWhatsapp, siX, siYoutube, siYoutubeshorts } from 'simple-icons';
 import { ProfileMascot } from './profile-mascot';
-import { creatorFeaturedCards, featureKinds, whatsappNumber, linkIcons, linkSlug, headerPresets, profileHeaderLayout, profileMascotsEnabled, profileAnimationStyle, profileFontStack, profileFonts, resolveProfileTypography, themeLayouts, themes, wishlistRetailer, urlSchema, type Block, type Site } from '@/lib/site';
+import { creatorFeaturedCards, defaultChaiAmount, featureKinds, whatsappNumber, linkIcons, linkSlug, headerPresets, profileHeaderLayout, profileMascotsEnabled, profileAnimationStyle, profileFontStack, profileFonts, resolveProfileTypography, themeLayouts, themes, wishlistRetailer, urlSchema, type Block, type Site } from '@/lib/site';
 
 const brandIcons = {
   youtube: siYoutube,
@@ -81,7 +82,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
   ].filter(contact => contact.href);
   const featureStyles = {
     video:{icon:Play,tone:'berry',action:'Watch video'},
-    support:{icon:Coffee,tone:'forest',action:'Buy chai · ₹49'},
+    support:{icon:Coffee,tone:'forest',action:''},
     shoutout:{icon:Megaphone,tone:'berry',action:'View shoutout'},
     promotion:{icon:Gift,tone:'gold',action:'See promotion'},
     thanks:{icon:Sparkles,tone:'gold',action:''},
@@ -93,11 +94,13 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
     if (card.kind === 'none' || card.kind === 'connect') return [];
     const style = featureStyles[card.kind];
     const Icon = style.icon;
-    const target = card.kind === 'support' ? (username ? '/' + username + '/support/chai' : '#chai') : card.url;
-    const action = card.buttonLabel || style.action;
+    const chai = card.kind === 'support';
+    const amount = card.chaiAmount ?? defaultChaiAmount;
+    const cardKey = card.id ?? String(index);
+    const target = chai ? (username ? '/' + username + '/support/chai?card=' + cardKey : '#chai') : card.url;
+    const action = card.buttonLabel || (chai ? 'Buy chai · ₹' + amount.toLocaleString('en-IN') : style.action);
     const thumbnail = card.kind === 'video' ? youtubeThumbnail(card.url) : null;
     const image = thumbnail && <img className="featured-video-thumbnail" src={thumbnail} width={480} height={360} loading="lazy" alt=""/>;
-    const chai = card.kind === 'support';
     const button = chai ? <><Coffee size={17} aria-hidden="true"/>{action}</> : action;
     return [<li className={chai ? 'featured-tile featured-chai' : 'featured-tile'} key={card.id ?? index} data-size={card.size ?? 'large'} data-tone={card.tone ?? style.tone} data-align={card.align ?? 'left'} data-surface={card.surface ?? 'soft'}>
       {chai && <img className="featured-chai-photo" src="/profile-art/chai.webp" alt=""/>}
@@ -147,9 +150,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
         : <span className="profile-link" key={block.id}>{label}</span>;
     })}
         {!linksInHeader && renderIcons(socialLinks,layout === 'social-buttons')}
-    {!!featured.length && <ul className="profile-feature-strip" data-layout={site.featuredLayout ?? 'carousel'} aria-label="Featured cards" tabIndex={featured.length > 1 && site.featuredLayout !== 'stack' ? 0 : undefined}>
-      {featured}
-    </ul>}
+    {!!featured.length && <FeaturedCards layout={site.featuredLayout ?? 'carousel'} count={featured.length}>{featured}</FeaturedCards>}
     {banner && <img className="profile-banner" src={banner} alt=""/>}
     {visible.filter(block=>block.kind!=='link').map(block=>{
       if (block.kind === 'heading') return <h3 className="profile-content-heading" key={block.id} style={{

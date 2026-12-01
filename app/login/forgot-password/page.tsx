@@ -11,8 +11,11 @@ const messages: Record<string,string> = {
   update:'We couldn’t update your password. Request a new code and try a different password.',
 };
 
-export default async function ForgotPassword({searchParams}:{searchParams:Promise<{step?:string;status?:string}>}) {
-  const {step,status} = await searchParams;
+export default async function ForgotPassword({searchParams}:{searchParams:Promise<{step?:string;status?:string;workspace?:string}>}) {
+  const {step,status,workspace} = await searchParams;
+  const sponsor = workspace === 'sponsor';
+  const recoveryUrl = sponsor ? '/login/forgot-password?workspace=sponsor' : '/login/forgot-password';
+  const signInUrl = sponsor ? '/login?workspace=sponsor' : '/login';
   const enteringCode = step === 'code';
   return <main className="shell narrow"><div className="card stack">
     <h1>{enteringCode ? 'Set a new password' : 'Forgot password?'}</h1>
@@ -20,6 +23,7 @@ export default async function ForgotPassword({searchParams}:{searchParams:Promis
     {!configured ? <p>Password recovery is temporarily unavailable.</p> : <>
       {enteringCode && <p>If an account exists for the email you entered, you’ll receive a reset code.</p>}
       <form action={enteringCode ? resetPassword : requestReset} className="stack">
+        {sponsor && <input type="hidden" name="workspace" value="sponsor"/>}
         <label>Account email<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>
         {enteringCode && <>
           <label>Reset code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label>
@@ -28,8 +32,8 @@ export default async function ForgotPassword({searchParams}:{searchParams:Promis
         </>}
         <div><PendingSubmit pendingLabel={enteringCode ? 'Resetting password…' : 'Sending code…'}>{enteringCode ? 'Reset password' : 'Send reset code'}</PendingSubmit></div>
       </form>
-      {enteringCode && <Link href="/login/forgot-password">Request a new code</Link>}
+      {enteringCode && <Link href={recoveryUrl}>Request a new code</Link>}
     </>}
-    <Link href="/login">Back to sign in</Link>
+    <Link href={signInUrl}>Back to sign in</Link>
   </div></main>;
 }

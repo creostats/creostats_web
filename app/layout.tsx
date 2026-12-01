@@ -43,11 +43,11 @@ export default function Layout({children}:{children:React.ReactNode}) {
   return <html lang="en"><body>
     <header className="topbar no-print"><nav className="shell nav-inner" aria-label="Main navigation">
       <Link className="logo" href="/"><img className="logo-icon" src="/creostats-logo.png" width={40} height={40} alt=""/>CreoStats<span>.</span></Link>
-      <div className="nav-links"><Link href="/#features">Features</Link><Link href="/discover">Discover</Link><Link href="/#pricing">Pricing</Link></div>
+      <div className="nav-links"><Link href="/#features">Features</Link><Link href="/#pricing">Pricing</Link></div>
       <WorkspacePicker/>
     </nav></header>
     {children}
     <GoogleTagManager/>
-    <footer className="footer no-print"><div className="shell row between"><strong>CreoStats</strong><span>Create. Connect. Earn.</span><Link href="/discover">Creator directory</Link></div></footer>
+    <footer className="footer no-print"><div className="shell row between"><strong>CreoStats</strong><span>Create. Connect. Earn.</span></div></footer>
   </body></html>;
 }

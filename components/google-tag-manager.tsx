@@ -10,8 +10,7 @@ type TagManagerWindow = Window & {dataLayer?: Array<Record<string,unknown>>};
 
 const publicPages:Readonly<Record<string,string>> = {
   '/':'CreoStats',
-  '/discover':'Creator directory | CreoStats',
-  '/partners':'Brands & Investors | CreoStats',
+  '/partners':'Brands & Agencies | CreoStats',
   '/example/creator':'Example creator | CreoStats',
 };
 

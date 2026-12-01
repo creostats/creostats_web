@@ -24,8 +24,11 @@ export async function db() {
     },
   });
 }
-export async function requireCreatorSession(workspace?:'sponsor') {
-  const login = workspace === 'sponsor' ? '/login?workspace=sponsor' : '/login';
+export async function requireCreatorSession(workspace?:'sponsor', options?:{offerSignup?:boolean}) {
+  const params = new URLSearchParams();
+  if (workspace === 'sponsor') params.set('workspace','sponsor');
+  if (options?.offerSignup) params.set('mode','signup');
+  const login = params.size ? '/login?'+params : '/login';
   if (!configured) redirect(login);
   const client = await db();
   const { data } = await client.auth.getUser();

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PendingSubmit } from '@/components/pending-submit';
 import { requireCreatorSession } from '@/lib/supabase';
 import { sponsorBudgetText } from '@/lib/sponsor';
 import { signOut } from '../actions';
@@ -20,7 +21,7 @@ const messages:Record<string,string> = {
 };
 
 export default async function SponsorDashboard({searchParams}:{searchParams:Promise<{status?:string}>}) {
-  const {client,user} = await requireCreatorSession('sponsor');
+  const {client,user} = await requireCreatorSession('sponsor',{offerSignup:true});
   const {status} = await searchParams;
   const [access,verification,campaigns] = await Promise.all([
     client.from('sponsor_access').select('user_id').eq('user_id',user.id).maybeSingle(),
@@ -29,6 +30,9 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
     client.from('sponsor_opportunities').select('id,brand,title,brief,budget,budget_per_creator_inr,creators_needed,deal_type,open,connect_cost,sponsor_applications(creator_id,creator_username,proposal,selected)')
       .eq('sponsor_id',user.id).order('created_at',{ascending:false}),
   ]);
+  for (const [name,error] of [['access',access.error],['verification',verification.error],['projects',campaigns.error]] as const) {
+    if (error) console.error('Sponsor workspace query failed', {query:name,code:error.code});
+  }
   const verified = Boolean(access.data);
   const request = verification.data;
   const requestsReady = !verification.error && !access.error;
@@ -36,7 +40,6 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
   return <main className="shell narrow stack workspace-surface">
     <nav className="row between" aria-label="Sponsor workspace">
       <Link href="/">Home</Link>
-      <Link href="/discover">Browse creators</Link>
       <form action={signOut}><button className="button secondary">Sign out</button></form>
     </nav>
     <h1>Sponsor dashboard</h1>
@@ -51,7 +54,7 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
         <p>Submit your brand details for review so you can publish project briefs.</p>
         <label>Brand name<input name="brand" maxLength={80} required defaultValue={request?.brand}/></label>
         <label>Brand website<input name="website" type="url" maxLength={500} placeholder="https://example.com" required defaultValue={request?.website}/></label>
-        <div><button className="button">Request verification</button></div>
+        <div><PendingSubmit pendingLabel="Submitting request…">Request verification</PendingSubmit></div>
       </form>}
       {!verified && request?.status === 'pending' && <p>Your brand is being reviewed. Once approved, you can publish project briefs here.</p>}
     </section>
@@ -68,7 +71,7 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
           <input type="email" name="contact_email" maxLength={254} defaultValue={user.email} required/>
           <small>Only the creators you select can see this email in their workspace.</small>
         </label>
-        <div><button className="button">Publish project brief</button></div>
+        <div><PendingSubmit pendingLabel="Publishing brief…">Publish project brief</PendingSubmit></div>
       </form>
     </section>}
     <section className="stack" aria-labelledby="sponsor-projects">

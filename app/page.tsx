@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BadgeCheck, BarChart3, BriefcaseBusiness, FileText, Link2, MessageCircle, QrCode, Search, Store, Wallet } from 'lucide-react';
-import { categories } from '@/lib/site';
+import { BadgeCheck, BarChart3, BriefcaseBusiness, FileText, Link2, MessageCircle, QrCode, Store, Wallet } from 'lucide-react';
 import { proFeatures, proPlans, proYearlyComparison, proYearlySavings } from '@/lib/pro';
 import { Preview } from './preview';
 import { ClaimLink } from './claim-link';
@@ -25,10 +24,8 @@ export default function Home() {
         <h1>Your entire creator business <em>in one link.</em></h1>
         <p className="lead">Build your website, share your media kit and help brands find your work. Start with a free link you can make your own.</p>
         <ClaimLink/>
-        <nav className="hero-discovery" aria-label="Creator discovery and hiring">
-          <Link href="/discover"><Search size={17} aria-hidden="true"/>Find creators</Link>
+        <nav className="hero-discovery" aria-label="Sponsor options">
           <Link href="/dashboard/sponsor"><BriefcaseBusiness size={17} aria-hidden="true"/>Hire a creator</Link>
-          <Link href="#partners">Brands &amp; Investors</Link>
         </nav>
       </div>
       <Preview/>
@@ -41,12 +38,9 @@ export default function Home() {
         </div>}
       </article>)}</div>
     </section>
-    <section className="shell section stack"><p className="eyebrow">Discover creators</p><h2>Find creators by what they make.</h2>
-      <div className="row">{categories.map(category=><Link className="pill" key={category} href={'/discover?category='+encodeURIComponent(category)}>{category}</Link>)}</div>
-    </section>
     <section className="shell section" id="partners">
       <div className="partner-callout">
-        <div className="stack"><h2>Brands &amp; Investors</h2>
+        <div className="stack"><h2>Brands &amp; Agencies</h2>
           <p>Join the priority waitlist for early access to Indian creator partnership opportunities.</p>
         </div>
         <Link className="button secondary" href="/partners">Join the partner waitlist</Link>
@@ -63,7 +57,6 @@ export default function Home() {
     </section>
     <section className="shell section stack"><h2>Frequently asked questions</h2>
       <details><summary>Can I edit my website before publishing?</summary><p>Yes. Save your changes as a private draft. The public website updates when you publish.</p></details>
-      <details><summary>Can sponsors find my profile?</summary><p>Turn on discovery in your website editor and publish to appear in the public directory.</p></details>
       <details><summary>How do payments work?</summary><p>CreoStats charges no platform sales commission. Link an approved external checkout to a product listing. Your checkout provider handles payment and delivery, and may charge its own fees. Direct UPI with manual verification is planned.</p></details>
     </section>
   </main>;

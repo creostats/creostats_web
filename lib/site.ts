@@ -138,8 +138,11 @@ export type WishlistItem = z.infer<typeof wishlistItem>;
 export const upiId = z.string().trim().max(120).regex(/^[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9-]*$/i);
 export const upiPayee = z.string().trim().min(1).max(80);
 
+export const defaultChaiAmount = 49;
+export const maxChaiAmount = 100000;
+
 export const featureKinds = {
-  connect:'Connect with me', video:'Featured video', support:'Buy me a chai · ₹49',
+  connect:'Connect with me', video:'Featured video', support:'Buy me a chai',
   shoutout:'Shoutout', promotion:'Promotion', thanks:'Thank-you note', link:'Featured link', custom:'Custom card', affiliate:'Affiliate link',
 } as const;
 export const featureTones = ['signature','berry','ocean','gold','forest'] as const;
@@ -151,6 +154,7 @@ const featureSchema = z.object({
   url:z.union([urlSchema,z.literal('')]).optional(),
   upiId:z.union([upiId,z.literal('')]).optional(),
   upiPayee:z.union([upiPayee,z.literal('')]).optional(),
+  chaiAmount:z.number().int().min(1).max(maxChaiAmount).optional(),
   size:z.enum(['small','large']).optional(),
   tone:z.enum(featureTones).optional(),
   buttonLabel:z.string().trim().max(40).optional(),

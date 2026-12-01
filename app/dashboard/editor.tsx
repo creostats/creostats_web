@@ -5,9 +5,10 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Link from 'next/link';
-import { ChevronDown, GripVertical, UserRound, LayoutList, Palette, Mail, ContactRound, Store, Star, ShoppingBag, ChartNoAxesColumnIncreasing } from 'lucide-react';
+import { ChevronDown, GripVertical, UserRound, LayoutList, Palette, Mail, ContactRound, Store, Star, ShoppingBag } from 'lucide-react';
 import { LinkIcon, SiteCard } from '@/components/site-card';
 import { MediaKitDocument } from '@/components/media-kit-document';
+import { defaultChaiAmount, maxChaiAmount } from '@/lib/site';
 import { ShareProfile } from '@/components/share-profile';
 import { categories, creatorFeaturedCards, featureKinds, featureTones, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
 import { lookupYouTubeSubscribers, saveSite, setMediaKitShare, uploadCreatorImage } from './actions';
@@ -145,7 +146,6 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
     } catch { /* Keep English when storage is unavailable. */ }
   },[]);
   const translations:Record<string,{hi:string;hinglish:string}> = {
-    Dashboard:{hi:'डैशबोर्ड',hinglish:'Dashboard'},
     Profile:{hi:'प्रोफ़ाइल',hinglish:'Meri profile'},
     Links:{hi:'लिंक',hinglish:'Mere links'},
     Featured:{hi:'चुने हुए कार्ड',hinglish:'Featured cards'},
@@ -156,7 +156,6 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
   };
   const sectionText = (name:string) => <DashboardText en={name} {...translations[name]}/>;
   const sections = [
-    {name:'Dashboard', icon:ChartNoAxesColumnIncreasing},
     {name:'Profile', icon:UserRound},
     {name:'Links', icon:LayoutList},
     {name:'Featured', icon:Star},
@@ -238,8 +237,16 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
         </DndContext>
     );
   }
-  return <DashboardLanguageContext.Provider value={language}><div className={`studio-editor editor-grid${section === 'Dashboard' ? ' workspace-overview' : ''}`}>
-    <nav className="workspace-nav" aria-label="Website editor">
+  const editing = section !== 'Dashboard';
+  return <DashboardLanguageContext.Provider value={language}>
+    <div className="row between workspace-main">
+      <nav className="row" aria-label="Creator workspace">
+        <Link className="button secondary" href="/dashboard/store"><Store size={18} aria-hidden="true"/><DashboardText en="Creator Store" hi="क्रिएटर स्टोर" hinglish="Mera store"/></Link>
+        <Link className="button secondary" href="/dashboard/sponsors"><ContactRound size={18} aria-hidden="true"/><DashboardText en="Get Sponsors" hi="प्रायोजक ढूँढें" hinglish="Sponsors dhoondo"/></Link>
+        <button type="button" className="button" aria-expanded={editing} onClick={()=>setSection(editing ? 'Dashboard' : 'Profile')}>
+          <UserRound size={18} aria-hidden="true"/><DashboardText en="Edit Profile" hi="प्रोफ़ाइल संपादित करें" hinglish="Profile edit karo"/>
+        </button>
+      </nav>
       <label className="dashboard-language"><DashboardText en="Dashboard language" hi="डैशबोर्ड की भाषा" hinglish="Dashboard ki language"/>
         <select value={language} onChange={event=>{
           const next = event.target.value as DashboardLanguage;
@@ -251,26 +258,21 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
           <option value="hinglish">Hinglish</option>
         </select>
       </label>
-      <label className="workspace-phone-nav" aria-label="Workspace section">
-        <DashboardText en="Workspace section" hi="वर्कस्पेस का हिस्सा" hinglish="Workspace section"/>
-        <select value={section} onChange={event=>{
-          const next = event.target.value;
-          if (next === 'store') router.push('/dashboard/store');
-          else if (next === 'sponsors') router.push('/dashboard/sponsors');
-          else setSection(next);
-        }}>
+    </div>
+    <div className={editing ? 'studio-editor editor-grid' : 'workspace-overview'}>
+    {!editing ? <section className="workspace-analytics stack">{analytics}</section> : <>
+    <nav className="workspace-nav" aria-labelledby="edit-webpage-title">
+      <h2 id="edit-webpage-title"><DashboardText en="Edit Webpage" hi="वेबपेज संपादित करें" hinglish="Webpage edit karo"/></h2>
+      <label className="workspace-phone-nav">
+        <DashboardText en="Editor section" hi="एडिटर का हिस्सा" hinglish="Editor section"/>
+        <select value={section} onChange={event=>setSection(event.target.value)}>
           {sections.map(({name})=><option key={name} value={name}>{language === 'en' ? name : translations[name][language]}</option>)}
-          <option value="store">{language === 'hi' ? 'डिजिटल स्टोर' : language === 'hinglish' ? 'Mera store' : 'Digital store'}</option>
-          <option value="sponsors">{language === 'hi' ? 'प्रायोजक' : language === 'hinglish' ? 'Sponsors dhoondo' : 'Sponsors'}</option>
         </select>
       </label>
       {sections.map(({name,icon:Icon})=><button type="button" key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>
         <Icon size={18} aria-hidden="true"/>{sectionText(name)}
       </button>)}
-      <Link href="/dashboard/store"><Store size={18} aria-hidden="true"/><DashboardText en="Digital store" hi="डिजिटल स्टोर" hinglish="Mera store"/></Link>
-      <Link href="/dashboard/sponsors"><ContactRound size={18} aria-hidden="true"/><DashboardText en="Sponsors" hi="प्रायोजक" hinglish="Sponsors dhoondo"/></Link>
     </nav>
-    {section === 'Dashboard' ? <section className="workspace-analytics stack">{analytics}</section> : <>
     <div className="card stack workspace-controls">
       <fieldset disabled={busy || uploading !== null} className="stack">
         <legend>{sectionText(section)}</legend>
@@ -290,7 +292,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
           void upload('icon',file);
         }}/></label>
         {site.iconPath && <div><button type="button" onClick={()=>setSite({...site,iconPath:undefined})}>Remove profile icon</button></div>}
-        <label className="check"><input type="checkbox" checked={site.discoverable} onChange={e=>setSite({...site,discoverable:e.target.checked})}/>Include my published profile in creator discovery</label>
+        <label className="check"><input type="checkbox" checked={site.discoverable} onChange={e=>setSite({...site,discoverable:e.target.checked})}/>Include my published profile in the CreoStats sitemap</label>
         </>}
         {section === 'Wishlist' && <>
           <p>Paste your existing affiliate URL from Amazon India, Flipkart, Myntra, Ajio, or Nykaa.</p>
@@ -380,7 +382,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
                       onChange={event=>update({titleColor:event.target.value})}/></label>
                     {card.titleColor && <button type="button" onClick={()=>update({titleColor:undefined})}>Use theme color</button>}
                   </div>
-                  <label>Custom title<input maxLength={100} value={card.title ?? ''} onChange={event=>update({title:event.target.value})}/></label>
+                  <label>{card.kind === 'support' ? 'Chai title' : 'Custom title'}<input maxLength={100} placeholder={card.kind === 'support' ? featureKinds.support : undefined} value={card.title ?? ''} onChange={event=>update({title:event.target.value})}/></label>
                   <label>Description<textarea maxLength={500} value={card.description ?? ''} onChange={event=>update({description:event.target.value})}/></label>
                   {canLink && <label>{card.kind === 'video' ? 'Video URL' : card.kind === 'affiliate' ? 'Affiliate URL' : card.kind === 'link' ? 'Destination URL' : 'Destination URL (optional)'}
                     <input type="url" placeholder="https://" maxLength={500} value={card.url ?? ''} onChange={event=>update({url:event.target.value})}/>
@@ -388,6 +390,12 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
                   {card.kind !== 'thanks' && <label>Button text (optional)<input maxLength={40} value={card.buttonLabel ?? ''} onChange={event=>update({buttonLabel:event.target.value})}/></label>}
                   {card.kind === 'support' && <>
                     <label>UPI ID<input maxLength={120} placeholder="yourname@bank" value={card.upiId ?? ''} onChange={event=>update({upiId:event.target.value})}/></label>
+                    <label>Chai amount (₹)
+                      <input type="number" min={1} max={maxChaiAmount} step={1} placeholder={String(defaultChaiAmount)}
+                        value={card.chaiAmount ?? ''} onChange={event=>update({
+                          chaiAmount:event.target.value === '' ? undefined : event.target.valueAsNumber,
+                        })}/>
+                    </label>
                     <label>UPI payee name<input maxLength={80} value={card.upiPayee ?? ''} onChange={event=>update({upiPayee:event.target.value})}/></label>
                   </>}
                   <div className="row">
