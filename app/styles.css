@@ -210,6 +210,8 @@ legend { font-weight:750; font-size:1.2rem; margin-bottom:.75rem; }
   border-radius:999px;
   box-shadow:0 10px 24px #2836641f;
 }
+.claim-link:has(#claim-username:focus-visible) { background:#eaf6fa; }
+.claim-link #claim-username:focus-visible { outline:none; }
 .claim-link input:not([type="checkbox"]) {
   min-width:0;
   flex:1;

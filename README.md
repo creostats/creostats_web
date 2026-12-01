@@ -30,6 +30,22 @@ Run `npm run typecheck` and `npm run build`. With Supabase configured, sign in a
 
 Connect creostats.com to your deployment host, set NEXT_PUBLIC_SITE_URL to https://creostats.com in production, and add https://creostats.com/auth/callback to the Supabase Auth redirect allowlist. Apply the migrations to a dedicated Supabase project, set the three environment variables on a Node-capable Next.js host, and run `npm ci`, `npm run build` and `npm start`. Set the production origin and Auth callback before inviting users.
 
+## Email sign-in codes
+
+In the Supabase dashboard, open Authentication > Email Templates > Magic Link. Set the subject to Your CreoStats sign-in code and use a body such as:
+
+    <p>Your CreoStats sign-in code is <strong>{{ .Token }}</strong>.</p>
+
+Remove the ConfirmationURL from this template to send a code instead of a sign-in link. For public signups, configure custom SMTP in Supabase Auth. Supabase's default email service is limited to project team addresses. Test a first-time account and an existing account after saving the template.
+
+## Password reset codes
+
+In Supabase, open Authentication > Emails > Templates > Reset password. Set the subject to Your CreoStats password reset code and replace the body with:
+
+    <p>Your CreoStats password reset code is <strong>{{ .Token }}</strong>.</p>
+
+Save the template before testing password recovery.
+
 ## Google Analytics and Search Console
 
 The Google Tag Manager container GTM-PP9HTF2S is installed in the app. In that container, add your GA4 Google tag using the web stream's G- Measurement ID and turn off its automatic page view. Add a GA4 event tag named page_view on the creostats_page_view Custom Event trigger. Map the page_title, page_location, and page_referrer data-layer variables to the corresponding event parameters. Leave GA4 Enhanced Measurement off. The app emits this event on the homepage, directory, partner waitlist, and example profile, without URL query strings. Publish the container, then check GA4 Realtime.

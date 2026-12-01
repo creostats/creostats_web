@@ -35,6 +35,7 @@ export function ClaimLink() {
     <form action="/login" className="claim-link" onSubmit={event=>{
       if (!valid || current?.available !== true) event.preventDefault();
     }}>
+      <input type="hidden" name="mode" value="signup"/>
       <label htmlFor="claim-username" className="sr-only">Choose your creator username</label>
       <Link2 className="claim-field-icon" size={20} aria-hidden="true"/>
       <input id="claim-username" name="username" placeholder="yourname" autoCapitalize="none" autoComplete="off"

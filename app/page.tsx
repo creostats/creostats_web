@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BadgeCheck, BarChart3, BriefcaseBusiness, FileText, Link2, QrCode, Search } from 'lucide-react';
+import { BadgeCheck, BarChart3, BriefcaseBusiness, FileText, Link2, MessageCircle, QrCode, Search, Store, Wallet } from 'lucide-react';
 import { categories } from '@/lib/site';
 import { proFeatures, proPlans, proYearlyComparison, proYearlySavings } from '@/lib/pro';
 import { Preview } from './preview';
@@ -13,6 +13,9 @@ const features = [
   {icon:FileText,title:'Share your media kit',text:'Share your portfolio, rates, and audience stats in a printable media kit.', upcoming:true},
   {icon:BarChart3,title:'See what people open',text:'Track visits to your published website and clicks through to your linked work.'},
   {icon:QrCode,title:'Take your link offline',text:'Download your website QR code for event signage, packaging or a portfolio.'},
+  {icon:Store,title:'Build your storefront',text:'Showcase digital products, custom work, and bookings on your creator page.'},
+  {icon:Wallet,title:'Accept UPI payments',text:'Let customers pay with their UPI app and submit a payment reference for you to verify.'},
+  {icon:MessageCircle,title:'Connect on WhatsApp',text:'Let visitors message you from your profile and follow up with customers about their orders.'},
 ];
 
 export default function Home() {
