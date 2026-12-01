@@ -128,11 +128,14 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
   const [message,setMessage] = useState('');
   const [busy,setBusy] = useState(false);
   const [mobile,setMobile] = useState(true);
-  const [phonePanel,setPhonePanel] = useState<'edit'|'preview'>('edit');
-  function selectSection(name:string) {
-    setSection(name);
-    setPhonePanel('edit');
-  }
+  const [compact,setCompact] = useState(false);
+  useEffect(()=>{
+    const viewport = window.matchMedia('(max-width:700px)');
+    const update = ()=>setCompact(viewport.matches);
+    update();
+    viewport.addEventListener('change',update);
+    return ()=>viewport.removeEventListener('change',update);
+  },[]);
   const [section,setSection] = useState('Dashboard');
   const [language,setLanguage] = useState<DashboardLanguage>('en');
   useEffect(()=>{
@@ -235,7 +238,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
         </DndContext>
     );
   }
-  return <DashboardLanguageContext.Provider value={language}><div data-phone-panel={phonePanel} className={`studio-editor editor-grid${section === 'Dashboard' ? ' workspace-overview' : ''}`}>
+  return <DashboardLanguageContext.Provider value={language}><div className={`studio-editor editor-grid${section === 'Dashboard' ? ' workspace-overview' : ''}`}>
     <nav className="workspace-nav" aria-label="Website editor">
       <label className="dashboard-language"><DashboardText en="Dashboard language" hi="डैशबोर्ड की भाषा" hinglish="Dashboard ki language"/>
         <select value={language} onChange={event=>{
@@ -254,44 +257,20 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
           const next = event.target.value;
           if (next === 'store') router.push('/dashboard/store');
           else if (next === 'sponsors') router.push('/dashboard/sponsors');
-          else selectSection(next);
+          else setSection(next);
         }}>
           {sections.map(({name})=><option key={name} value={name}>{language === 'en' ? name : translations[name][language]}</option>)}
           <option value="store">{language === 'hi' ? 'डिजिटल स्टोर' : language === 'hinglish' ? 'Mera store' : 'Digital store'}</option>
           <option value="sponsors">{language === 'hi' ? 'प्रायोजक' : language === 'hinglish' ? 'Sponsors dhoondo' : 'Sponsors'}</option>
         </select>
       </label>
-      {sections.map(({name,icon:Icon})=><button type="button" key={name} aria-pressed={section===name} onClick={()=>selectSection(name)}>
+      {sections.map(({name,icon:Icon})=><button type="button" key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>
         <Icon size={18} aria-hidden="true"/>{sectionText(name)}
       </button>)}
       <Link href="/dashboard/store"><Store size={18} aria-hidden="true"/><DashboardText en="Digital store" hi="डिजिटल स्टोर" hinglish="Mera store"/></Link>
       <Link href="/dashboard/sponsors"><ContactRound size={18} aria-hidden="true"/><DashboardText en="Sponsors" hi="प्रायोजक" hinglish="Sponsors dhoondo"/></Link>
     </nav>
     {section === 'Dashboard' ? <section className="workspace-analytics stack">{analytics}</section> : <>
-    <div className="workspace-phone-toggle" role="group" aria-label="Editor mode">
-      <button type="button" className="button secondary" aria-pressed={phonePanel==='edit'} onClick={()=>setPhonePanel('edit')}>
-        <DashboardText en="Edit" hi="संपादित करें" hinglish="Edit karo"/>
-      </button>
-      <button type="button" className="button secondary" aria-pressed={phonePanel==='preview'} onClick={()=>{setMobile(true);setPhonePanel('preview');}}>
-        <DashboardText en="Preview" hi="पूर्वावलोकन" hinglish="Preview dekho"/>
-      </button>
-    </div>
-    <aside className="stack editor-preview">
-      <div className="row between"><strong><DashboardText en="Draft preview" hi="ड्राफ़्ट का पूर्वावलोकन" hinglish="Draft preview"/></strong><div className="row" role="group" aria-label="Preview size">
-        <button type="button" className="button secondary" aria-pressed={mobile} onClick={()=>setMobile(true)}>Mobile</button>
-        <button type="button" className="button secondary" aria-pressed={!mobile} onClick={()=>setMobile(false)}>Desktop</button>
-      </div></div>
-      {!isMediaKit && (trial.animation || trial.mascot || trial.fonts || trial.banner || trial.header) &&
-        <p role="status">Pro preview · These effects only appear in your editor until you upgrade.</p>}
-      {mobile ? <div className="preview-shell"><div className="mobile-preview">
-        <div className="phone-camera" aria-hidden="true"/>
-        <div className="phone-screen" tabIndex={0} role="region" aria-label="Scrollable mobile preview"
-          style={{background:isMediaKit ? '#fff' : site.colors?.background ?? themes[site.theme][0]}}>
-          {previewContent}
-        </div>
-        <div className="phone-home" aria-hidden="true"/>
-      </div>{!isMediaKit && !site.bio.trim() && !site.blocks.some(block=>!block.hidden) && <p className="preview-empty">Add a bio or a link to fill out your page.</p>}</div> : previewContent}
-    </aside>
     <div className="card stack workspace-controls">
       <fieldset disabled={busy || uploading !== null} className="stack">
         <legend>{sectionText(section)}</legend>
@@ -578,6 +557,22 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
       </fieldset>
 
     </div>
+    <aside className="stack editor-preview">
+      <div className="row between"><strong><DashboardText en="Draft preview" hi="ड्राफ़्ट का पूर्वावलोकन" hinglish="Draft preview"/></strong><div className="row" role="group" aria-label="Preview size">
+        <button type="button" className="button secondary" aria-pressed={mobile} onClick={()=>setMobile(true)}>Mobile</button>
+        <button type="button" className="button secondary" aria-pressed={!mobile} onClick={()=>setMobile(false)}>Desktop</button>
+      </div></div>
+      {!isMediaKit && (trial.animation || trial.mascot || trial.fonts || trial.banner || trial.header) &&
+        <p role="status">Pro preview · These effects only appear in your editor until you upgrade.</p>}
+      {mobile || compact ? <div className="preview-shell"><div className="mobile-preview">
+        <div className="phone-camera" aria-hidden="true"/>
+        <div className="phone-screen" tabIndex={0} role="region" aria-label="Scrollable mobile preview"
+          style={{background:isMediaKit ? '#fff' : site.colors?.background ?? themes[site.theme][0]}}>
+          {previewContent}
+        </div>
+        <div className="phone-home" aria-hidden="true"/>
+      </div>{!isMediaKit && !site.bio.trim() && !site.blocks.some(block=>!block.hidden) && <p className="preview-empty">Add a bio or a link to fill out your page.</p>}</div> : previewContent}
+    </aside>
     <div className="workspace-save-bar">
         <div className="row workspace-save-buttons"><button type="button" disabled={busy || uploading !== null} className="button secondary" onClick={()=>save(false)}><DashboardText en="Save draft" hi="ड्राफ़्ट सहेजें" hinglish="Draft save karo"/></button><button type="button" disabled={busy || uploading !== null} className="button" onClick={()=>save(true)}><DashboardText en="Publish website" hi="वेबसाइट प्रकाशित करें" hinglish="Website publish karo"/></button></div>
       <p role="status">{busy ? 'Saving…' : uploading ? 'Uploading image…' : message}</p>

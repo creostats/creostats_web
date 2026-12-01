@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { ShareProfile } from '@/components/share-profile';
 import { StoryCardActions } from '@/components/story-card-actions';
 import { categories, hasMediaKit, linkSlug, parseSite, usernameSchema } from '@/lib/site';
-import { requireCreatorSession } from '@/lib/supabase';
+import { origin, requireCreatorSession } from '@/lib/supabase';
 import { createSite, signOut } from './actions';
 import { Editor } from './editor';
 import { DashboardText } from './dashboard-text';
@@ -39,6 +40,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{st
     ? pendingOrders + approvedOrders + rejectedOrders
     : null;
   const published = parseSite(publication.data?.content);
+  const websiteUrl = new URL('/'+row.username,origin).href;
   const countBySlug = new Map<string,number>(
     (linkCounts.data ?? []).map((row:{slug:string;clicks:number})=>[row.slug, Number(row.clicks)])
   );
@@ -46,6 +48,13 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{st
     .sort((a,b)=>(countBySlug.get(linkSlug(b)) ?? 0) - (countBySlug.get(linkSlug(a)) ?? 0));
   return <main className="shell stack studio-dashboard">
     <div className="row between"><div><p className="eyebrow">Creator workspace</p><h1>My website</h1></div><div className="row"><form action={signOut}><button className="button secondary">Sign out</button></form></div></div>
+    {published && <section className="card row between" aria-labelledby="published-website">
+      <div>
+        <h2 id="published-website">Your public website</h2>
+        <Link className="preserve" href={websiteUrl}>{websiteUrl}</Link>
+      </div>
+      <ShareProfile name={published.name} path={websiteUrl} label="Share website" showCopy/>
+    </section>}
     {!pro.data && !pro.error && <section className="card row between workspace-pro" aria-labelledby="workspace-pro-title">
       <div className="stack">
         <h2 id="workspace-pro-title">CreoStats Pro</h2>

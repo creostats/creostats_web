@@ -1,18 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { Share2 } from 'lucide-react';
+import { Copy, Share2 } from 'lucide-react';
 
-export function ShareProfile({name,path,label}:{name:string;path?:string;label?:string}) {
+export function ShareProfile({name,path,label,showCopy=false}:{name:string;path?:string;label?:string;showCopy?:boolean}) {
   const [status,setStatus] = useState('');
   const [showLink,setShowLink] = useState(false);
   const [url,setUrl] = useState('');
 
-  async function share() {
+  const linkLabel = showCopy ? 'Website link' : label ? 'Media kit link' : 'Profile link';
+
+  async function share(copyOnly = false) {
     const link = new URL(path ?? window.location.pathname,window.location.origin).href;
     setStatus('');
     setShowLink(false);
-    if (typeof navigator.share === 'function') {
+    if (!copyOnly && typeof navigator.share === 'function') {
       try {
         await navigator.share({title:name,url:link});
         return;
@@ -22,7 +24,7 @@ export function ShareProfile({name,path,label}:{name:string;path?:string;label?:
     }
     try {
       await navigator.clipboard.writeText(link);
-      setStatus(label ? 'Media kit link copied.' : 'Profile link copied.');
+      setStatus(linkLabel+' copied.');
     } catch {
       setUrl(link);
       setShowLink(true);
@@ -30,10 +32,13 @@ export function ShareProfile({name,path,label}:{name:string;path?:string;label?:
   }
 
   return <div className={label ? 'profile-share profile-share-text' : 'profile-share'}>
-    <button type="button" className="button secondary" onClick={share} aria-label={label ?? 'Share profile'} title={label ?? 'Share profile'}>
+    <button type="button" className="button secondary" onClick={()=>share()} aria-label={label ?? 'Share profile'} title={label ?? 'Share profile'}>
       <Share2 size={18} aria-hidden="true"/>{label}
     </button>
+    {showCopy && <button type="button" className="button secondary" onClick={()=>share(true)}>
+      <Copy size={18} aria-hidden="true"/>Copy link
+    </button>}
     <span role="status">{status}</span>
-    {showLink && <input aria-label={label ? 'Media kit link' : 'Profile link'} readOnly value={url} onFocus={event=>event.target.select()}/>}
+    {showLink && <input aria-label={linkLabel} readOnly value={url} onFocus={event=>event.target.select()}/>}
   </div>;
 }
