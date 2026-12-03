@@ -48,10 +48,25 @@ export async function POST(request:Request) {
   fields.hash = signPayuCheckout(config,fields);
   const inputs = Object.entries(fields).map(([name,value])=>`<input type="hidden" name="${escape(name)}" value="${escape(value)}">`).join('');
   const nonce = randomBytes(18).toString('base64');
-  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Continue to PayU</title><form id="checkout" method="post" action="${config.checkout}">${inputs}<button>Continue to PayU</button></form><script nonce="${nonce}">document.getElementById('checkout').submit();</script></html>`,{
+  const page = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continue to PayU | CreoStats</title>
+<style nonce="${nonce}">
+body{font-family:system-ui,sans-serif;background:#f5f1fb;color:#201633;margin:0;padding:2rem}
+main{box-sizing:border-box;max-width:32rem;margin:12vh auto;background:white;padding:1.5rem;border:1px solid #e7e0f3;border-radius:1rem}
+button{background:#38265e;color:white;border:0;border-radius:.6rem;padding:.75rem 1rem;font:inherit;cursor:pointer}
+</style></head>
+<body><main><h1>Opening PayU checkout</h1>
+<p>If PayU doesn’t open automatically, use the button below.</p>
+<form id="checkout" method="post" action="${config.checkout}">${inputs}<button type="submit">Continue to PayU</button></form>
+</main>
+<script nonce="${nonce}">HTMLFormElement.prototype.submit.call(document.getElementById("checkout"));</script>
+</body></html>`;
+  return new Response(page,{
     headers:{
       'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer',
-      'Content-Security-Policy':`default-src 'none'; script-src 'nonce-${nonce}'; form-action ${new URL(config.checkout).origin}; base-uri 'none'; frame-ancestors 'none'`,
+      'Content-Security-Policy':`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; form-action 'self' ${new URL(config.checkout).origin} https://*.payu.in; base-uri 'none'; frame-ancestors 'none'`,
     },
   });
 }
