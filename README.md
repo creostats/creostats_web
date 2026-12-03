@@ -43,6 +43,14 @@ Custom SMTP must be enabled for public email delivery. Existing email-code or Go
 
 Test creator and sponsor signup, confirmation, password sign-in, and recovery. Verify Supabase 429 responses show the wait message in the app.
 
+## PayU Hosted Checkout
+
+Apply the platform PayU migration. In a test deployment, configure NEXT_PUBLIC_SITE_URL as that deployment's HTTPS origin, PAYU_MODE=test, PAYU_MERCHANT_KEY and PAYU_MERCHANT_SALT from PayU Test Mode, PAYU_TEST_EMAIL for the CreoStats account allowed to test, and SUPABASE_SECRET_KEY as a server-only Supabase secret. Keep all credentials out of Git and out of NEXT_PUBLIC_ variables.
+
+In PayU, configure the payment success webhook to POST to your deployment's /payments/payu/webhook. The hosted checkout returns to /payments/payu/return. Open Pro or Buy Pitches as the test account, use PayU's test payment method, and verify that CreoStats shows a confirmed test payment without crediting Pro or Pitches. Replay the status check and verify the order is still confirmed.
+
+After website approval and successful testing, configure the live key and salt together with PAYU_MODE=live in production. Set NEXT_PUBLIC_SITE_URL to https://creostats.com and configure the live webhook for that origin. CreoStats verifies capture, transaction ID, and exact amount with PayU before applying entitlements. One-time renewal stays manual. Store purchases use their existing checkout. Manual platform UPI remains a fallback if PayU is unavailable for an account and PLATFORM_UPI_ID is configured.
+
 ## Google Analytics and Search Console
 
 The Google Tag Manager container GTM-PP9HTF2S is installed in the app. In that container, add your GA4 Google tag using the web stream's G- Measurement ID and turn off its automatic page view. Add a GA4 event tag named page_view on the creostats_page_view Custom Event trigger. Map the page_title, page_location, and page_referrer data-layer variables to the corresponding event parameters. Leave GA4 Enhanced Measurement off. The app emits this event on the homepage, directory, partner waitlist, and example profile, without URL query strings. Publish the container, then check GA4 Realtime.

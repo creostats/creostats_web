@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import QRCode from 'qrcode';
+import { PayuCheckoutForm } from '@/components/payu-checkout-form';
+import { PayuOrderHistory } from '@/components/payu-order-history';
+import { canUsePayu, payuConfig } from '@/lib/payu';
 import { platformUpiPayee as payee } from '@/lib/platform-upi';
 import { Clapperboard, ImageIcon, Sparkles, Store, Type } from 'lucide-react';
 import { requireCreatorSession } from '@/lib/supabase';
@@ -8,6 +11,8 @@ import { submitProPayment } from './actions';
 
 const featureIcons = {store:Store,artwork:ImageIcon,type:Type,media:Clapperboard,motion:Sparkles};
 const messages:Record<string,string> = {
+  'payu-invalid':'Enter your first name and a 10-digit mobile number, then try again.',
+  'payu-unavailable':'PayU checkout is temporarily unavailable. Please try again.',
   invalid:'Enter a 12-digit UPI transaction reference.',
   duplicate:'You already submitted that UTR. Check your requests below.',
   failed:'Your payment request could not be submitted. Keep your UTR and try again.',
@@ -24,7 +29,8 @@ export default async function ProCheckout({searchParams}:{searchParams:Promise<{
     client.from('creator_pro_access').select('expires_at').eq('owner_id',user.id).maybeSingle(),
     client.from('creator_pro_requests').select('id,plan,utr,status').eq('owner_id',user.id).order('created_at',{ascending:false}),
   ]);
-  const available = Boolean(payee) && !requests.error && !access.error;
+  const payu = canUsePayu(user.email) ? payuConfig() : null;
+  const available = !payu && Boolean(payee) && !requests.error && !access.error;
   const payment = 'upi://pay?'+new URLSearchParams({
     pa:payee,pn:'CreoStats',am:current.price.toFixed(2),cu:'INR',tn:'CreoStats Pro '+selected,
   }).toString().replaceAll('+','%20');
@@ -64,7 +70,11 @@ export default async function ProCheckout({searchParams}:{searchParams:Promise<{
       </nav>
     </section>
     {status && messages[status] && <p role="status">{messages[status]}</p>}
-    {available ? <section className="card stack pro-checkout">
+    {payu ? <section className="card stack pro-checkout">
+      <h2>Pay {new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(current.price)} for one {current.period}</h2>
+      <p>Pay once using PayU. Pro activates after PayU confirms the payment. Renewal is manual.</p>
+      <PayuCheckoutForm kind={selected} test={payu.mode === 'test'}/>
+    </section> : available ? <section className="card stack pro-checkout">
       <h2>Pay ₹{current.price} for one {current.period}</h2>
       <p>Pay once via UPI, then submit your UTR for verification. Renewal is manual.</p>
       <p>UPI ID <strong>{payee}</strong></p>
@@ -76,6 +86,7 @@ export default async function ProCheckout({searchParams}:{searchParams:Promise<{
         <div><button className="button secondary">Submit payment reference</button></div>
       </form>
     </section> : <p className="card" role={payee ? 'alert' : 'status'}>{payee ? 'Pro checkout is temporarily unavailable. Please try again later.' : 'UPI payments are not enabled yet.'}</p>}
+    <PayuOrderHistory client={client} owner={user.id} product="pro"/>
     {!!requests.data?.length && <section className="card stack">
       <h2>Payment requests</h2>
       <ul>{requests.data.map(request=><li key={request.id}>{request.plan === 'yearly' ? 'Yearly' : 'Monthly'} · {request.utr} · {request.status}</li>)}</ul>
