@@ -7,7 +7,7 @@ import { createSite, signOut } from './actions';
 import { Editor } from './editor';
 import { DashboardText } from './dashboard-text';
 
-export default async function Dashboard({searchParams}:{searchParams:Promise<{status?:string;username?:string}>}) {
+export default async function Dashboard({searchParams}:{searchParams:Promise<{status?:string;username?:string;section?:string}>}) {
   const {client,user} = await requireCreatorSession();
   const [result,params] = await Promise.all([client.from('creator_sites').select('username,draft').eq('owner_id',user.id).maybeSingle(), searchParams]);
   const row = result.data;
@@ -63,7 +63,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{st
       <Link className="button secondary" href="/dashboard/pro">View Pro plans</Link>
     </section>}
     {pro.data && <div><Link href="/dashboard/pro">Manage Pro membership</Link></div>}
-    <Editor initial={site} hasPro={Boolean(pro.data)} mediaKitPath={hasMediaKit(site) ? '/'+row.username+'/media-kit' : undefined} mediaKitToken={mediaKitShare.data?.token} analytics={<>
+    <Editor initial={site} initialSection={params.section === 'contact' ? 'Contact' : undefined} hasPro={Boolean(pro.data)} mediaKitPath={hasMediaKit(site) ? '/'+row.username+'/media-kit' : undefined} mediaKitToken={mediaKitShare.data?.token} analytics={<>
       <section className="stack" aria-labelledby="dashboard-orders">
         <div className="row between">
           <h2 id="dashboard-orders"><DashboardText en="UPI store orders" hi="UPI स्टोर ऑर्डर" hinglish="UPI store orders"/></h2>

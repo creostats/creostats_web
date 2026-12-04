@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { PendingSubmit } from '@/components/pending-submit';
 import { requireCreatorSession } from '@/lib/supabase';
-import { sponsorBudgetText } from '@/lib/sponsor';
+import { sponsorBriefMaxLength, sponsorBudgetText } from '@/lib/sponsor';
 import { signOut } from '../actions';
 import { ProjectTermsFields } from './project-terms-fields';
 import { postCampaign, requestSponsorVerification } from './actions';
@@ -64,8 +64,16 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
         <label>Brand<input name="brand" maxLength={80} required defaultValue={request?.brand}/></label>
         <label>Project title<input name="title" maxLength={100} placeholder="Creator for a skincare launch" required/></label>
         <ProjectTermsFields/>
-        <label>What do you want creators to deliver?
-          <textarea name="brief" rows={5} maxLength={2000} placeholder="Describe the deliverables, platform, timeline, and creator you are looking for." required/>
+        <fieldset className="stack">
+          <legend>Deliverables per creator</legend>
+          <div className="row sponsor-project-filters">
+            <label>Posts<input name="posts" type="number" min={0} max={999} step={1} defaultValue={0}/></label>
+            <label>Stories<input name="stories" type="number" min={0} max={999} step={1} defaultValue={0}/></label>
+            <label>Reels<input name="reels" type="number" min={0} max={999} step={1} defaultValue={0}/></label>
+          </div>
+        </fieldset>
+        <label>Campaign brief
+          <textarea name="brief" rows={5} maxLength={sponsorBriefMaxLength} placeholder="Describe the platform, timeline, and creator you are looking for." required/>
           <small>Keep your brand name and contact details out of the public title and brief. Selected creators get your contact email.</small>
         </label>
         <label>Contact email

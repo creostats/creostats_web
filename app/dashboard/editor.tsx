@@ -87,7 +87,7 @@ function EditorBlock({block,expanded,onToggle,onChange,onDelete,onDuplicate,onCo
     </div>
   </div>;
 }
-export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{initial:Site;hasPro:boolean;analytics:ReactNode;mediaKitPath?:string;mediaKitToken?:string}) {
+export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,initialSection='Dashboard'}:{initial:Site;initialSection?:'Dashboard'|'Contact';hasPro:boolean;analytics:ReactNode;mediaKitPath?:string;mediaKitToken?:string}) {
   const [site,setSite] = useState(initial);
   const [animationReplay,setAnimationReplay] = useState(0);
   const [openBlockId,setOpenBlockId] = useState<string | null>(null);
@@ -137,7 +137,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken}:{in
     viewport.addEventListener('change',update);
     return ()=>viewport.removeEventListener('change',update);
   },[]);
-  const [section,setSection] = useState('Dashboard');
+  const [section,setSection] = useState<string>(initialSection);
   const [language,setLanguage] = useState<DashboardLanguage>('en');
   useEffect(()=>{
     try {

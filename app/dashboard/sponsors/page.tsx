@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireCreatorSession } from '@/lib/supabase';
+import { parseSite } from '@/lib/site';
 import { sponsorBudgetText } from '@/lib/sponsor';
 import { applyCampaign } from './actions';
 
@@ -15,11 +16,12 @@ export default async function Sponsors({searchParams}:{searchParams:Promise<{sta
   const {client,user} = await requireCreatorSession();
   const {status,deal} = await searchParams;
   const filter = deal === 'paid' || deal === 'barter' ? deal : 'all';
-  const [campaigns,balance,applications,selections] = await Promise.all([
+  const [campaigns,balance,applications,selections,creator] = await Promise.all([
     client.rpc('open_sponsor_briefs').order('created_at',{ascending:false}),
     client.rpc('creator_connect_wallet').maybeSingle<{monthly:number;purchased:number}>(),
     client.from('sponsor_applications').select('opportunity_id,creator_id').eq('creator_id',user.id),
     client.rpc('selected_sponsor_contacts'),
+    client.from('creator_sites').select('username').eq('owner_id',user.id).maybeSingle(),
   ]);
   const mine = (applications.data ?? []).filter(row=>row.creator_id === user.id);
   const briefs = (campaigns.data ?? []) as Array<{
@@ -27,6 +29,11 @@ export default async function Sponsors({searchParams}:{searchParams:Promise<{sta
     creators_needed:number;deal_type:'paid'|'barter';connect_cost:number;
   }>;
   const available = briefs.filter(row=>filter === 'all' || row.deal_type === filter);
+  const published = creator.data && (available.length || mine.length)
+    ? await client.from('published_sites').select('content').eq('username',creator.data.username).maybeSingle()
+    : null;
+  const profile = parseSite(published?.data?.content);
+  const missingContacts = [!profile?.contact && 'business email', !profile?.contactWhatsApp && 'WhatsApp number'].filter(Boolean);
   const remaining = balance.data ? balance.data.monthly + balance.data.purchased : null;
   const selectedProjects = (selections.data ?? []) as Array<{
     project_id:string;title:string;brand:string;budget:string;budget_per_creator_inr:number|null;contact_email:string|null;
@@ -42,6 +49,10 @@ export default async function Sponsors({searchParams}:{searchParams:Promise<{sta
     <p>Pitches are credits for applying to sponsorships. Your 10 monthly Pitches reset on the 1st at midnight IST and are used first. Purchased Pitches carry over. Each campaign shows its application cost.</p>
     {status && messages[status] && <p role="status">{messages[status]}</p>}
     {(campaigns.error || applications.error || balance.error || selections.error) && <p role="alert">Some sponsorship information could not load.</p>}
+    {published && !published.error && missingContacts.length > 0 && <aside className="card stack">
+      <p>Add your {missingContacts.join(' and ')} and publish your profile so sponsors can reach you about your applications.</p>
+      <div><Link className="button secondary" href="/dashboard?section=contact">Add contact details</Link></div>
+    </aside>}
     {!!selectedProjects.length && <section className="stack" aria-labelledby="selected-sponsor-projects">
       <h2 id="selected-sponsor-projects">Projects you were selected for</h2>
       {selectedProjects.map(project=><article className="card stack" key={project.project_id}>

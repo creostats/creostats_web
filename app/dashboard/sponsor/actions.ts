@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { requireCreatorSession } from '@/lib/supabase';
-import { sponsorMaxInteger, sponsorMinimumBudget } from '@/lib/sponsor';
+import { sponsorBriefMaxLength, sponsorMaxInteger, sponsorMinimumBudget } from '@/lib/sponsor';
 import { urlSchema } from '@/lib/site';
 
 export async function postCampaign(form:FormData) {
@@ -11,11 +11,15 @@ export async function postCampaign(form:FormData) {
   const {data:access,error:accessError} = await client.from('sponsor_access').select('user_id').eq('user_id',user.id).maybeSingle();
   if (accessError) redirect('/dashboard/sponsor?status=failed');
   if (!access) redirect('/dashboard/sponsor?status=sponsor-only');
+  const deliverableCount = z.coerce.number().int().min(0).max(999).default(0);
   const result = z.object({
     deal_type:z.enum(['paid','barter']),
     brand:z.string().trim().min(1).max(80),
     title:z.string().trim().min(1).max(100),
-    brief:z.string().trim().min(1).max(2000),
+    brief:z.string().trim().min(1).max(sponsorBriefMaxLength),
+    posts:deliverableCount,
+    stories:deliverableCount,
+    reels:deliverableCount,
     creators_needed:z.coerce.number().int().min(1).max(sponsorMaxInteger),
     contact_email:z.string().trim().max(254).pipe(z.email()),
   }).safeParse(Object.fromEntries(form));
@@ -25,8 +29,17 @@ export async function postCampaign(form:FormData) {
   const cash = z.coerce.number().int().min(sponsorMinimumBudget).max(sponsorMaxInteger).safeParse(form.get('amount_per_creator'));
   const barter = z.string().trim().min(1).max(80).safeParse(form.get('barter_offer'));
   if ((paid && !cash.success) || (!paid && !barter.success)) redirect('/dashboard/sponsor?status=budget-invalid');
+  const {posts,stories,reels,brief} = result.data;
+  const deliverables = [
+    posts && posts+(posts === 1 ? ' post' : ' posts'),
+    stories && stories+(stories === 1 ? ' Story' : ' Stories'),
+    reels && reels+(reels === 1 ? ' Reel' : ' Reels'),
+  ].filter(Boolean);
+  const projectBrief = deliverables.length
+    ? 'Deliverables per creator: '+deliverables.join(', ')+'\n\n'+brief
+    : brief;
   const {data:projectId,error} = await client.rpc('post_sponsor_project',{
-    project_brand:result.data.brand,project_title:result.data.title,project_brief:result.data.brief,
+    project_brand:result.data.brand,project_title:result.data.title,project_brief:projectBrief,
     project_deal_type:result.data.deal_type,requested_creators:result.data.creators_needed,
     sponsor_email:result.data.contact_email,amount_per_creator:paid ? cash.data : null,barter_offer:paid ? null : barter.data,
   });

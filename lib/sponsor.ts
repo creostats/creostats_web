@@ -11,3 +11,6 @@ export function sponsorBudgetText(cash:number|null, description:string) {
 }
 
 export const connectPack = {connects:2,priceInr:10,maxPacks:100} as const;
+
+// Leave room within the database brief limit for the deliverables summary.
+export const sponsorBriefMaxLength = 1900;
