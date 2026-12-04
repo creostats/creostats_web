@@ -1,3 +1,4 @@
+import { YouTubeAppLink } from './youtube-app-link';
 import type { CSSProperties } from 'react';
 import { FeaturedCards } from './featured-cards';
 import { ShareProfile } from './share-profile';
@@ -70,7 +71,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
           {count !== undefined && <span className="social-count">{countFormat.format(count)}</span>}
         </>;
         return <li key={block.id}>{username
-          ? <a className="social-link" aria-label={label} href={`/${username}/${linkSlug(block)}`}>{content}</a>
+          ? <YouTubeAppLink destination={block.content} className="social-link" aria-label={label} href={`/${username}/${linkSlug(block)}`}>{content}</YouTubeAppLink>
           : <span className="social-link"><span className="sr-only">{label}</span>{content}</span>}
         </li>;
       })}
@@ -108,14 +109,14 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
       {chai && <img className="featured-chai-photo" src="/profile-art/chai.webp" alt=""/>}
       {image
         ? username && target
-          ? <a className="featured-video-preview" href={target} rel="noopener noreferrer" aria-label={`Watch ${card.title || 'featured video'}`}>{image}</a>
+          ? <YouTubeAppLink destination={target} className="featured-video-preview" href={target} rel="noopener noreferrer" aria-label={`Watch ${card.title || 'featured video'}`}>{image}</YouTubeAppLink>
           : image
         : !chai && <span className="featured-tile-icon"><Icon size={19} aria-hidden="true"/></span>}
       <h3 style={{color:card.titleColor}}>{card.title || featureKinds[card.kind]}</h3>
       {card.kind === 'affiliate' && <small>Affiliate link · I may earn a commission.</small>}
       {card.description && <p className="preserve">{card.description}</p>}
       {target && action && (username
-        ? <a className="featured-tile-action" href={target} rel={card.kind === 'affiliate' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>{button}</a>
+        ? <YouTubeAppLink destination={target} className="featured-tile-action" href={target} rel={card.kind === 'affiliate' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>{button}</YouTubeAppLink>
         : <span className="featured-tile-action">{button}</span>)}
     </li>];
   });
@@ -148,7 +149,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
 
       const label = <>{block.icon && <LinkIcon icon={block.icon}/>}<span>{block.title}</span></>;
       return username
-        ? <a className="profile-link" href={`/${username}/${linkSlug(block)}`} key={block.id}>{label}</a>
+        ? <YouTubeAppLink destination={block.content} className="profile-link" href={`/${username}/${linkSlug(block)}`} key={block.id}>{label}</YouTubeAppLink>
         : <span className="profile-link" key={block.id}>{label}</span>;
     })}
         {!linksInHeader && renderIcons(socialLinks,layout === 'social-buttons')}

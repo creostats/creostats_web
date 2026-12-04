@@ -49,7 +49,9 @@ export default function Layout({children}:{children:React.ReactNode}) {
     </nav></header>
     {children}
     <GoogleTagManager/>
-    <footer className="footer no-print"><div className="shell row between">
+    <footer className="footer no-print">
+      <Link className="creator-footer-link" href="/">creostats.com</Link>
+      <div className="shell row between default-footer-content">
       <strong>CreoStats</strong>
       <nav className="row footer-policy-links" aria-label="Policies and contact">
         {policyLinks.map(({href,label})=><Link key={href} href={href}>{label}</Link>)}

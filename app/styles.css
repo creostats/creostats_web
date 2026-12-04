@@ -916,6 +916,14 @@ body:has(> .public-creator-page > .creator-card) {
 }
 body:has(> .public-creator-page > .creator-card) > .public-creator-page { flex:1; min-height:0; }
 body:has(> .public-creator-page > .creator-card) > .footer { margin-top:auto; }
+.creator-footer-link { display:none; }
+body:has(> .public-creator-page > .creator-card) > .footer > .default-footer-content { display:none; }
+body:has(> .public-creator-page > .creator-card) > .footer > .creator-footer-link {
+  display:block;
+  width:fit-content;
+  margin-inline:auto;
+  color:var(--accent);
+}
 @media (max-width:700px) {
   main.public-creator-page:has(> .creator-card) { padding-block:1.25rem 2rem; }
 }
