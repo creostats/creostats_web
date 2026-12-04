@@ -11,11 +11,3 @@ export function sponsorBudgetText(cash:number|null, description:string) {
 }
 
 export const connectPack = {connects:2,priceInr:10,maxPacks:100} as const;
-export const campaignConnectTiers = [
-  {min:500,max:4_999,cost:2},
-  {min:5_000,max:9_999,cost:4},
-  {min:10_000,max:24_999,cost:6},
-  {min:25_000,max:49_999,cost:8},
-  {min:50_000,max:100_000,cost:10},
-  {min:100_001,max:null,cost:15},
-] as const;

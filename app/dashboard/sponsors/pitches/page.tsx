@@ -6,7 +6,7 @@ import { canUsePayu, payuConfig } from '@/lib/payu';
 import { z } from 'zod';
 import { platformUpiPayee } from '@/lib/platform-upi';
 import { requireCreatorSession } from '@/lib/supabase';
-import { campaignConnectTiers, connectPack, sponsorMoney } from '@/lib/sponsor';
+import { connectPack, sponsorMoney } from '@/lib/sponsor';
 import { submitConnectPurchase } from './actions';
 
 const messages:Record<string,string> = {
@@ -68,12 +68,5 @@ export default async function BuyPitches({searchParams}:{searchParams:Promise<{p
       <h2>Purchase requests</h2>
       <ul>{requests.data.map(request=><li key={request.id}>{request.pack_count * connectPack.connects} Pitches · UTR {request.utr} · {request.status}</li>)}</ul>
     </section>}
-    <section className="card stack">
-      <h2>Pitches per application</h2>
-      <ul>{campaignConnectTiers.map(tier=><li key={tier.min}>
-        {tier.max === null ? 'Above '+sponsorMoney(tier.min - 1) : sponsorMoney(tier.min)+' to '+sponsorMoney(tier.max)} per creator · {tier.cost} Pitches
-      </li>)}</ul>
-      <p>Barter and listings with older, unstructured budgets cost 2 Pitches.</p>
-    </section>
   </main>;
 }

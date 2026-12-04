@@ -4,7 +4,7 @@ import { requireCreatorSession } from '@/lib/supabase';
 import { sponsorBudgetText } from '@/lib/sponsor';
 import { signOut } from '../actions';
 import { ProjectTermsFields } from './project-terms-fields';
-import { closeCampaign, postCampaign, requestSponsorVerification, selectCreator } from './actions';
+import { postCampaign, requestSponsorVerification } from './actions';
 
 const messages:Record<string,string> = {
   'verification-invalid':'Enter your brand name and a valid HTTPS website.',
@@ -27,7 +27,7 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
     client.from('sponsor_access').select('user_id').eq('user_id',user.id).maybeSingle(),
     client.from('sponsor_verification_requests').select('brand,website,status')
       .eq('owner_id',user.id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(1).maybeSingle(),
-    client.from('sponsor_opportunities').select('id,brand,title,brief,budget,budget_per_creator_inr,creators_needed,deal_type,open,connect_cost,sponsor_applications(creator_id,creator_username,proposal,selected)')
+    client.from('sponsor_opportunities').select('id,brand,title,budget,budget_per_creator_inr,creators_needed,open,sponsor_applications(count)')
       .eq('sponsor_id',user.id).order('created_at',{ascending:false}),
   ]);
   for (const [name,error] of [['access',access.error],['verification',verification.error],['projects',campaigns.error]] as const) {
@@ -66,6 +66,7 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
         <ProjectTermsFields/>
         <label>What do you want creators to deliver?
           <textarea name="brief" rows={5} maxLength={2000} placeholder="Describe the deliverables, platform, timeline, and creator you are looking for." required/>
+          <small>Keep your brand name and contact details out of the public title and brief. Selected creators get your contact email.</small>
         </label>
         <label>Contact email
           <input type="email" name="contact_email" maxLength={254} defaultValue={user.email} required/>
@@ -78,38 +79,14 @@ export default async function SponsorDashboard({searchParams}:{searchParams:Prom
       <h2 id="sponsor-projects">Your projects</h2>
       {campaigns.error ? <p role="alert">Your projects could not load.</p> : <>
         {!campaigns.data?.length && <p>No project briefs published yet.</p>}
-        {campaigns.data?.map(project=>{
-          const applications = project.sponsor_applications;
-          const selected = applications.filter(application=>application.selected).length;
-          return <article className="card stack" key={project.id}>
-            <div className="row between">
-              <h3>{project.title}</h3>
-              <strong>{project.open ? 'Open' : selected >= project.creators_needed ? 'Filled' : 'Closed'}</strong>
-            </div>
-            <p>{project.brand} | {project.deal_type === 'barter' ? 'Barter offer' : 'Paid budget'} | {sponsorBudgetText(project.budget_per_creator_inr,project.budget)}</p>
-            <p>{selected} of {project.creators_needed} creators selected · {project.connect_cost} Pitches to apply</p>
-            <p className="preserve">{project.brief}</p>
-            <div className="row between">
-              <strong>{applications.length} {applications.length === 1 ? 'application' : 'applications'}</strong>
-              {project.open && <form action={closeCampaign}>
-                <input type="hidden" name="opportunity" value={project.id}/>
-                <button className="button secondary">Close applications</button>
-              </form>}
-            </div>
-            {applications.map(application=><div className="card stack" key={application.creator_id}>
-              <div className="row between">
-                <Link href={'/'+application.creator_username}>@{application.creator_username}</Link>
-                {application.selected && <strong>Selected</strong>}
-              </div>
-              <p className="preserve">{application.proposal}</p>
-              {verified && project.open && !application.selected && selected < project.creators_needed && <form action={selectCreator}>
-                <input type="hidden" name="campaign" value={project.id}/>
-                <input type="hidden" name="applicant" value={application.creator_id}/>
-                <button className="button secondary">Select creator</button>
-              </form>}
-            </div>)}
-          </article>;
-        })}
+        {campaigns.data?.map(project=><article className="card stack" key={project.id}>
+          <div className="row between">
+            <h3><Link href={'/dashboard/sponsor/projects/'+project.id}>{project.title}</Link></h3>
+            <strong>{project.open ? 'Open' : 'Closed'}</strong>
+          </div>
+          <p>{project.brand} · {sponsorBudgetText(project.budget_per_creator_inr,project.budget)} · {project.creators_needed} {project.creators_needed === 1 ? 'spot' : 'spots'}</p>
+          <div><Link className="button secondary" href={'/dashboard/sponsor/projects/'+project.id}>View campaign · {project.sponsor_applications[0]?.count ?? 0} applied</Link></div>
+        </article>)}
       </>}
     </section>
   </main>;

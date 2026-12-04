@@ -16,7 +16,10 @@ export async function requestReset(form: FormData) {
   if (!configured || !email.success) redirect(recoveryUrl(form,{status:'email'}));
   const client = await db();
   const {error} = await client.auth.resetPasswordForEmail(email.data);
-  if (error?.status === 429) redirect(recoveryUrl(form,{status:'rate'}));
+  if (error) {
+    console.warn('Password reset email request failed', {status:error.status,code:error.code});
+    if (error.status === 429) redirect(recoveryUrl(form,{status:'rate'}));
+  }
   // Use the same response for known and unknown accounts.
   redirect(recoveryUrl(form,{step:'code'}));
 }

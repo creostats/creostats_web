@@ -25,12 +25,14 @@ export async function postCampaign(form:FormData) {
   const cash = z.coerce.number().int().min(sponsorMinimumBudget).max(sponsorMaxInteger).safeParse(form.get('amount_per_creator'));
   const barter = z.string().trim().min(1).max(80).safeParse(form.get('barter_offer'));
   if ((paid && !cash.success) || (!paid && !barter.success)) redirect('/dashboard/sponsor?status=budget-invalid');
-  const {error} = await client.rpc('post_sponsor_project',{
+  const {data:projectId,error} = await client.rpc('post_sponsor_project',{
     project_brand:result.data.brand,project_title:result.data.title,project_brief:result.data.brief,
     project_deal_type:result.data.deal_type,requested_creators:result.data.creators_needed,
     sponsor_email:result.data.contact_email,amount_per_creator:paid ? cash.data : null,barter_offer:paid ? null : barter.data,
   });
-  redirect('/dashboard/sponsor?status='+(error?.code === 'LC014' ? 'sponsor-only' : error?.code === 'LC015' ? 'budget-invalid' : error ? 'failed' : 'posted'));
+  const id = z.uuid().safeParse(projectId);
+  if (!error && id.success) redirect('/dashboard/sponsor/projects/'+id.data+'?status=posted');
+  redirect('/dashboard/sponsor?status='+(error?.code === 'LC014' ? 'sponsor-only' : error?.code === 'LC015' ? 'budget-invalid' : 'failed'));
 }
 
 export async function closeCampaign(form:FormData) {
@@ -38,7 +40,7 @@ export async function closeCampaign(form:FormData) {
   const id = z.uuid().safeParse(form.get('opportunity'));
   if (!id.success) redirect('/dashboard/sponsor?status=invalid');
   const {error} = await client.from('sponsor_opportunities').update({open:false}).eq('id',id.data).eq('sponsor_id',user.id).select('id').single();
-  redirect('/dashboard/sponsor?status='+(error ? 'failed' : 'applications-closed'));
+  redirect('/dashboard/sponsor/projects/'+id.data+'?status='+(error ? 'failed' : 'applications-closed'));
 }
 
 export async function requestSponsorVerification(form:FormData) {
@@ -56,5 +58,5 @@ export async function selectCreator(form:FormData) {
     .safeParse({campaign_id:form.get('campaign'),applicant_id:form.get('applicant')});
   if (!input.success) redirect('/dashboard/sponsor?status=invalid');
   const {data,error} = await client.rpc('select_sponsor_creator',input.data);
-  redirect('/dashboard/sponsor?status='+(error || !data ? 'selection-failed' : 'creator-selected'));
+  redirect('/dashboard/sponsor/projects/'+input.data.campaign_id+'?status='+(error || !data ? 'selection-failed' : 'creator-selected'));
 }

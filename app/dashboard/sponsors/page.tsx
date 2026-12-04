@@ -16,13 +16,17 @@ export default async function Sponsors({searchParams}:{searchParams:Promise<{sta
   const {status,deal} = await searchParams;
   const filter = deal === 'paid' || deal === 'barter' ? deal : 'all';
   const [campaigns,balance,applications,selections] = await Promise.all([
-    client.from('sponsor_opportunities').select('id,sponsor_id,brand,title,brief,budget,budget_per_creator_inr,creators_needed,deal_type,open,connect_cost').order('created_at',{ascending:false}),
+    client.rpc('open_sponsor_briefs').order('created_at',{ascending:false}),
     client.rpc('creator_connect_wallet').maybeSingle<{monthly:number;purchased:number}>(),
     client.from('sponsor_applications').select('opportunity_id,creator_id').eq('creator_id',user.id),
     client.rpc('selected_sponsor_contacts'),
   ]);
   const mine = (applications.data ?? []).filter(row=>row.creator_id === user.id);
-  const available = campaigns.data?.filter(row=>row.open && row.sponsor_id !== user.id && (filter === 'all' || row.deal_type === filter)) ?? [];
+  const briefs = (campaigns.data ?? []) as Array<{
+    id:string;title:string;brief:string;budget:string;budget_per_creator_inr:number|null;
+    creators_needed:number;deal_type:'paid'|'barter';connect_cost:number;
+  }>;
+  const available = briefs.filter(row=>filter === 'all' || row.deal_type === filter);
   const remaining = balance.data ? balance.data.monthly + balance.data.purchased : null;
   const selectedProjects = (selections.data ?? []) as Array<{
     project_id:string;title:string;brand:string;budget:string;budget_per_creator_inr:number|null;contact_email:string|null;
@@ -56,7 +60,7 @@ export default async function Sponsors({searchParams}:{searchParams:Promise<{sta
       </nav>
       {!available.length && !campaigns.error && <p>{filter === 'all' ? 'No open campaigns yet.' : 'No open '+filter+' campaigns yet.'}</p>}
       {available.map(campaign=><article className="card stack" key={campaign.id}>
-        <p className="eyebrow">{campaign.brand}</p><h3>{campaign.title}</h3>
+        <p className="eyebrow">Verified sponsor</p><h3>{campaign.title}</h3>
         <p className="preserve">{campaign.brief}</p><strong>{campaign.deal_type === 'barter' ? 'Barter offer' : 'Paid budget'} · {sponsorBudgetText(campaign.budget_per_creator_inr,campaign.budget)}</strong>
         <p>Looking for {campaign.creators_needed} {campaign.creators_needed === 1 ? "creator" : "creators"} · {campaign.connect_cost} Pitches to apply</p>
         {mine.some(row=>row.opportunity_id === campaign.id) ? <p>Application sent</p> :
