@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { PendingSubmit } from '@/components/pending-submit';
 import { requireCreatorSession } from '@/lib/supabase';
+import { mediaPlatforms, parseSite } from '@/lib/site';
 import { sponsorBudgetText } from '@/lib/sponsor';
 import { closeCampaign, selectCreator } from '../../actions';
 
@@ -43,6 +44,12 @@ export default async function SponsorProject({params,searchParams}:{
     applicants.select('creator_id',{count:'exact',head:true}).eq('opportunity_id',id).eq('selected',true),
     client.from('sponsor_access').select('user_id').eq('user_id',user.id).maybeSingle(),
   ]);
+  const usernames = filtered.data?.map(application=>application.creator_username) ?? [];
+  const profiles = usernames.length
+    ? await client.from('published_sites').select('username,content').in('username',usernames)
+    : null;
+  const sites = new Map(profiles?.data?.map(row=>[row.username,parseSite(row.content)]));
+  const countFormat = new Intl.NumberFormat('en-IN');
   const canSelect = Boolean(access.data && project.open && selected.count !== null && selected.count < project.creators_needed);
   const href = (next:number)=>path+'?'+new URLSearchParams({q:username,filter,sort,page:String(next)});
   const date = new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'});
@@ -80,18 +87,36 @@ export default async function SponsorProject({params,searchParams}:{
       {filtered.error ? <p role="alert">Applicants could not load.</p> : <>
         <p>{filtered.count ?? 0} matching {(filtered.count ?? 0) === 1 ? 'applicant' : 'applicants'}</p>
         {!filtered.data?.length && <p>{total.count === 0 ? 'No applications yet.' : 'No applicants on this page match your filters.'}</p>}
-        {filtered.data?.map(application=><article className="card stack" key={application.creator_id}>
-          <div className="row between">
-            <h3><Link href={'/'+application.creator_username}>@{application.creator_username}</Link></h3>
-            <span>{application.selected ? 'Selected' : 'Applied'} · {date.format(new Date(application.created_at))}</span>
-          </div>
-          <p className="preserve">{application.proposal}</p>
-          {canSelect && !application.selected && <form action={selectCreator}>
-            <input type="hidden" name="campaign" value={project.id}/>
-            <input type="hidden" name="applicant" value={application.creator_id}/>
-            <PendingSubmit className="button secondary" pendingLabel="Selecting…">Select creator</PendingSubmit>
-          </form>}
-        </article>)}
+        {filtered.data?.map(application=>{
+          const site = sites.get(application.creator_username);
+          const audience = Object.entries(mediaPlatforms).flatMap(([platform,label])=>{
+            const account = site?.blocks.find(block=>block.kind === 'link' && !block.hidden
+              && block.icon === platform && block.audienceCount !== undefined);
+            return account?.audienceCount === undefined ? [] : [{platform,label,count:account.audienceCount}];
+          });
+          return <article className="card stack" key={application.creator_id}>
+            <div className="row between">
+              <h3><Link href={'/'+application.creator_username}>@{application.creator_username}</Link></h3>
+              <span>{application.selected ? 'Selected' : 'Applied'} · {date.format(new Date(application.created_at))}</span>
+            </div>
+            <div className="row sponsor-project-summary">
+              <strong>{site?.category ?? 'Category unavailable'}</strong>
+              {audience.map(({platform,label,count})=><span key={platform}>
+                {label} · {countFormat.format(count)} {platform === 'youtube'
+                  ? count === 1 ? 'subscriber' : 'subscribers'
+                  : count === 1 ? 'follower' : 'followers'}
+              </span>)}
+              {audience.length === 0 && <span>Audience counts unavailable</span>}
+            </div>
+            {audience.length > 0 && <small>Creator-reported audience counts</small>}
+            <p className="preserve">{application.proposal}</p>
+            {canSelect && !application.selected && <form action={selectCreator}>
+              <input type="hidden" name="campaign" value={project.id}/>
+              <input type="hidden" name="applicant" value={application.creator_id}/>
+              <PendingSubmit className="button secondary" pendingLabel="Selecting…">Select creator</PendingSubmit>
+            </form>}
+          </article>;
+        })}
         <nav className="row" aria-label="Applicant pages">
           {page > 1 && <Link href={href(page-1)}>Previous</Link>}
           {(filtered.count ?? 0) > offset+pageSize && <Link href={href(page+1)}>Next</Link>}
