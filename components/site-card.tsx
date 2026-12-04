@@ -49,11 +49,13 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
   const mediaUrl = (path:string) => `${mediaRoot}/storage/v1/object/public/creator-media/${path}`;
   const avatar = avatarSrc ?? (mediaRoot && site.iconPath ? mediaUrl(site.iconPath) : undefined);
   const banner = previewBanner ?? (mediaRoot && site.bannerPath ? mediaUrl(site.bannerPath) : undefined);
-  const headerMedia = mediaRoot && site.headerPath ? mediaUrl(site.headerPath)
-    : site.headerPreset ? headerPresets[site.headerPreset].src : null;
+  const preset = site.headerPreset ? headerPresets[site.headerPreset] : null;
+  const uploadMedia = mediaRoot && site.headerPath ? mediaUrl(site.headerPath) : null;
+  const headerMedia = uploadMedia ?? (preset && 'src' in preset ? preset.src : null);
+  const headerGradient = !uploadMedia && preset && 'gradient' in preset ? preset.gradient : undefined;
   const headerLayout = profileHeaderLayout(site);
   const linksInHeader = layout === 'header-icons';
-  const headerVideo = /\.(mp4|webm)$/.test(site.headerPath ?? '');
+  const headerVideo = Boolean(uploadMedia) && /\.(mp4|webm)$/.test(site.headerPath ?? '');
   function renderIcons(links:Block[], fullButtons = false) {
     return links.length ? <ul className={fullButtons ? 'social-links full-social-buttons' : 'social-links'} aria-label="Social profiles, websites and apps">
       {links.map(block=>{
@@ -124,7 +126,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
     '--profile-button-size':typography.buttonSize / 16 + 'rem',
     fontFamily:profileFontStack(profileFonts[typography.bodyFont].family,site.language)} as CSSProperties}>
 
-    <header className="profile-cover" data-media={Boolean(headerMedia)} data-custom-color={Boolean(site.headerColor)} style={{backgroundColor:site.headerColor}}>
+    <header className="profile-cover" data-media={Boolean(headerMedia || headerGradient)} data-custom-color={Boolean(site.headerColor)} style={{backgroundColor:site.headerColor,backgroundImage:headerGradient}}>
       {headerMedia && (headerVideo
         ? <video className="profile-cover-media" src={headerMedia} autoPlay muted loop playsInline preload="metadata" aria-hidden="true"/>
         : <img className="profile-cover-media" src={headerMedia} alt=""/>)}

@@ -65,7 +65,20 @@ export function profileFontStack(family:string, language:keyof typeof profileLan
 export const headerPresets = {
   sunset:{name:'Indigo sunset',src:'/headers/indigo-sunset.webp'},
   botanical:{name:'Forest canopy',src:'/headers/forest-canopy.webp'},
+  aurora:{name:'Aurora',gradient:'radial-gradient(ellipse at 25% 0%, #40e0b7, transparent 58%), radial-gradient(ellipse at 80% 80%, #7856db, transparent 60%), linear-gradient(#091932, #091932)'},
+  ember:{name:'Desert ember',gradient:'radial-gradient(ellipse at 10% 90%, #a73652, transparent 62%), radial-gradient(ellipse at 90% 10%, #f4b174, transparent 64%), linear-gradient(#451e40, #451e40)'},
+  tide:{name:'Midnight tide',gradient:'radial-gradient(ellipse at 18% 20%, #48b9cc, transparent 58%), radial-gradient(ellipse at 85% 95%, #255999, transparent 65%), linear-gradient(#07162c, #07162c)'},
+  orchid:{name:'Velvet orchid',gradient:'radial-gradient(ellipse at 80% 15%, #d681c3, transparent 62%), radial-gradient(ellipse at 10% 80%, #6939ba, transparent 58%), linear-gradient(#271547, #271547)'},
+  cobalt:{name:'Cobalt ribbons',gradient:'repeating-linear-gradient(138deg, #8edfff26 0 2px, transparent 2px 18px), linear-gradient(130deg, #101745, #245baf 58%, #152a65)'},
+  jade:{name:'Jade glass',gradient:'linear-gradient(128deg, #94e6c033 28%, transparent 28% 62%, #d2ffcc30 62%), radial-gradient(ellipse at 80% 0%, #439e7a, #103d3b 65%, #112a32)'},
+  rose:{name:'Rose quartz',gradient:'linear-gradient(155deg, transparent 39%, #f5d2b34d 40%, transparent 48%), radial-gradient(ellipse at 80% 22%, #efad99, #a44c79 52%, #451d54)'},
+  constellation:{name:'Constellation',gradient:'radial-gradient(circle at 12% 25%, #e1deff 0 1px, transparent 2px), radial-gradient(circle at 36% 72%, #e1deff 0 1px, transparent 2px), radial-gradient(circle at 66% 16%, #e1deff 0 1px, transparent 2px), radial-gradient(circle at 88% 58%, #e1deff 0 1px, transparent 2px), radial-gradient(ellipse at 75% 95%, #574494, #141330 70%)'},
+  bronze:{name:'Bronze silk',gradient:'repeating-linear-gradient(165deg, #ffe8aa15 0 1px, transparent 1px 6px), linear-gradient(120deg, #251b29, #a66f43 53%, #46283a)'},
+  cloud:{name:'Violet mist',gradient:'radial-gradient(ellipse at 25% 75%, #a4a9f0, transparent 50%), radial-gradient(ellipse at 85% 20%, #b76baf, transparent 56%), linear-gradient(148deg, #473771, #21183c)'},
 } as const;
+export function isProHeaderPreset(preset:Site['headerPreset']) {
+  return preset !== undefined && 'gradient' in headerPresets[preset];
+}
 export function profileHeaderLayout(site:Site) {
   return site.headerLayout ?? (['violet-horizon','coast','slate','dusk'].includes(site.theme) ? 'full' : 'card');
 }
@@ -288,7 +301,7 @@ export const siteSchema = z.object({
   profileAnimation: profileAnimationSchema.optional(),
   mascot: z.enum(['cat','rabbit','fox']).optional(),
   headerLayout: z.enum(['card','full']).optional(),
-  headerPreset: z.enum(['sunset','botanical']).optional(),
+  headerPreset: z.enum(Object.keys(headerPresets) as [keyof typeof headerPresets, ...Array<keyof typeof headerPresets>]).optional(),
   headerColor: hexColor,
   headerPath: z.string().regex(/^[0-9a-f-]{36}\/header\/[0-9a-f-]{36}\.(png|jpg|webp|mp4|webm)$/).optional(),
   discoverable: z.boolean(),

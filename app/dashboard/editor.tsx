@@ -5,12 +5,12 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Link from 'next/link';
-import { ChevronDown, GripVertical, UserRound, LayoutList, Palette, Mail, ContactRound, Store, Star, ShoppingBag } from 'lucide-react';
+import { ChevronDown, GripVertical, UserRound, LayoutList, Palette, Mail, ContactRound, Store, Star, ShoppingBag, LockKeyhole } from 'lucide-react';
 import { LinkIcon, SiteCard } from '@/components/site-card';
 import { MediaKitDocument } from '@/components/media-kit-document';
 import { defaultChaiAmount, maxChaiAmount } from '@/lib/site';
 import { ShareProfile } from '@/components/share-profile';
-import { categories, creatorFeaturedCards, featureKinds, featureTones, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
+import { categories, creatorFeaturedCards, featureKinds, featureTones, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, isProHeaderPreset, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
 import { lookupYouTubeSubscribers, saveSite, setMediaKitShare, uploadCreatorImage } from './actions';
 import { useRouter } from 'next/navigation';
 import { MediaKitFields } from './media-kit-fields';
@@ -93,7 +93,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
   const [openBlockId,setOpenBlockId] = useState<string | null>(null);
   const [openFeaturedId,setOpenFeaturedId] = useState<string | null>(null);
   const [proPreview,setProPreview] = useState<{
-    animation?:ProfileAnimation | ''; mascot?:Site['mascot'] | ''; fonts?:ProfileTypography; banner?:boolean; header?:boolean;
+    animation?:ProfileAnimation | ''; mascot?:Site['mascot'] | ''; fonts?:ProfileTypography; banner?:boolean; header?:Site['headerPreset'];
   }>({});
   const trial = hasPro ? {} : proPreview;
   const typography = {...resolveProfileTypography(site),...trial.fonts};
@@ -103,7 +103,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
     profileAnimation:trial.animation === undefined ? site.profileAnimation : trial.animation || undefined,
     mascot:trial.mascot === '' ? undefined : trial.mascot ?? site.mascot,
     typography:trial.fonts ? {...site.typography,[site.theme]:typography} : site.typography,
-    ...(trial.header ? {headerPath:undefined,headerLayout:'full' as const,headerPreset:'botanical' as const} : {}),
+    ...(trial.header ? {headerPath:undefined,headerLayout:'full' as const,headerPreset:trial.header} : {}),
   };
 
   function chooseFont(key:'headingFont'|'bodyFont',font:keyof typeof profileFonts) {
@@ -503,26 +503,46 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
             <legend>Generated backgrounds</legend>
             <div className="header-preset-grid">
               {Object.entries(headerPresets).map(([key,preset])=><button type="button" className="button secondary" key={key}
-                aria-pressed={!site.headerPath && site.headerPreset===key} onClick={()=>setSite({...site,headerPreset:key as Site['headerPreset'],headerLayout:'full',headerPath:undefined})}>
-                <img src={preset.src} alt="" width={128} height={56}/>{preset.name}
+                aria-pressed={!previewSite.headerPath && previewSite.headerPreset===key} onClick={()=>{
+                  const selected = key as Site['headerPreset'];
+                  if (!hasPro && isProHeaderPreset(selected)) {
+                    setProPreview(current=>({...current,header:selected}));
+                  } else {
+                    setProPreview(current=>({...current,header:undefined}));
+                    setSite({...site,headerPreset:selected,headerLayout:'full',headerPath:undefined});
+                  }
+                }}>
+                {'src' in preset ? <img src={preset.src} alt="" width={128} height={56}/>
+                  : <span className="header-preset-swatch" aria-hidden="true" style={{backgroundImage:preset.gradient}}/>}
+                <span className="header-preset-label">{preset.name}
+                  {'gradient' in preset && <span className="header-preset-pro">
+                    {!hasPro && <LockKeyhole size={12} aria-hidden="true"/>}
+                    <span>{hasPro ? 'Pro' : 'Pro preview'}</span>
+                  </span>}
+                </span>
               </button>)}
             </div>
-            {site.headerPreset && <div><button type="button" onClick={()=>setSite({...site,headerPreset:undefined})}>Remove preset</button></div>}
+            {trial.header ? <div><button type="button" onClick={()=>setProPreview(current=>({...current,header:undefined}))}>Clear Pro preview</button></div>
+              : site.headerPreset && <div><button type="button" onClick={()=>setSite({...site,headerPreset:undefined})}>Remove preset</button></div>}
           </fieldset>
           <div className="row profile-colors">
             <label>Header color<input type="color" value={site.headerColor ?? site.colors?.background ?? themes[site.theme][0]}
               onChange={event=>setSite({...site,headerColor:event.target.value})}/></label>
             {site.headerColor && <button type="button" className="button secondary" onClick={()=>setSite({...site,headerColor:undefined})}>Reset header color</button>}
           </div>
-          {hasPro ? <label>Header image or video (Pro, up to 3 MB)<input type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" onChange={event=>{
+          <fieldset className="stack">
+          <legend>Custom header · Pro</legend>
+          <small id="header-upload-size">Recommended size is 1600 × 900 px (16:9). Keep important details centred for mobile cropping. Maximum file size is 3 MB.</small>
+          {hasPro ? <label>Upload an image or video<input aria-describedby="header-upload-size" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" onChange={event=>{
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
             void upload('header',file);
           }}/></label> : <label className="check">
-            <input type="checkbox" checked={Boolean(trial.header)} onChange={event=>setProPreview({...proPreview,header:event.target.checked})}/>
+            <input type="checkbox" checked={trial.header === 'botanical'} onChange={event=>setProPreview({...proPreview,header:event.target.checked ? 'botanical' : undefined})}/>
             Preview custom header media · Pro
           </label>}
           {site.headerPath && <div><button type="button" onClick={()=>setSite({...site,headerPath:undefined})}>Remove header media</button></div>}
+          </fieldset>
         </div>
         </>}
         {section === 'Contact' && <>

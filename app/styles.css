@@ -771,7 +771,9 @@ nav a[aria-current="page"] { border-color:var(--accent); background:var(--wash);
 .header-preset-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
 .header-preset-grid .button { display:grid; min-width:0; gap:.3rem; padding:.35rem; font-size:.875rem; }
 .header-preset-grid .button[aria-pressed="true"] { border-color:var(--accent); }
-.header-preset-grid img { width:100%; height:auto; aspect-ratio:2.25; object-fit:cover; border-radius:6px; }
+.header-preset-grid img, .header-preset-swatch { width:100%; height:auto; aspect-ratio:2.25; object-fit:cover; border-radius:6px; }
+.header-preset-label { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.2rem .35rem; padding:.15rem .25rem; text-align:left; }
+.header-preset-pro { display:inline-flex; align-items:center; gap:.2rem; padding:.12rem .38rem; border-radius:999px; background:#efe8ff; color:#542984; font-size:.72rem; white-space:nowrap; }
 
 .link-block-header { display:flex; align-items:center; gap:.45rem; min-width:0; }
 .link-block-toggle {
