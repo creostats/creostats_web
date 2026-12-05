@@ -10,7 +10,7 @@ import { LinkIcon, SiteCard } from '@/components/site-card';
 import { MediaKitDocument } from '@/components/media-kit-document';
 import { defaultChaiAmount, maxChaiAmount } from '@/lib/site';
 import { ShareProfile } from '@/components/share-profile';
-import { categories, creatorFeaturedCards, featureKinds, featureTones, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, isProHeaderPreset, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
+import { categories, creatorFeaturedCards, featureKinds, featureTones, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
 import { lookupYouTubeSubscribers, saveSite, setMediaKitShare, uploadCreatorImage } from './actions';
 import { useRouter } from 'next/navigation';
 import { MediaKitFields } from './media-kit-fields';
@@ -93,16 +93,18 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
   const [openBlockId,setOpenBlockId] = useState<string | null>(null);
   const [openFeaturedId,setOpenFeaturedId] = useState<string | null>(null);
   const [proPreview,setProPreview] = useState<{
-    animation?:ProfileAnimation | ''; mascot?:Site['mascot'] | ''; fonts?:ProfileTypography; banner?:boolean; header?:Site['headerPreset'];
+    animation?:ProfileAnimation | ''; mascot?:Site['mascot'] | ''; fonts?:ProfileTypography; banner?:boolean; header?:Site['headerPreset']; theme?:Site['theme'];
   }>({});
   const trial = hasPro ? {} : proPreview;
-  const typography = {...resolveProfileTypography(site),...trial.fonts};
+  const previewTheme = trial.theme ?? site.theme;
+  const typography = {...resolveProfileTypography({...site,theme:previewTheme}),...trial.fonts};
   const previewSite:Site = {
     ...site,
+    theme:previewTheme,
     animateProfile:trial.animation === undefined ? site.animateProfile : Boolean(trial.animation),
     profileAnimation:trial.animation === undefined ? site.profileAnimation : trial.animation || undefined,
     mascot:trial.mascot === '' ? undefined : trial.mascot ?? site.mascot,
-    typography:trial.fonts ? {...site.typography,[site.theme]:typography} : site.typography,
+    typography:trial.fonts ? {...site.typography,[previewTheme]:typography} : site.typography,
     ...(trial.header ? {headerPath:undefined,headerLayout:'full' as const,headerPreset:trial.header} : {}),
   };
 
@@ -295,6 +297,8 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
         <label className="check"><input type="checkbox" checked={site.discoverable} onChange={e=>setSite({...site,discoverable:e.target.checked})}/>Include my published profile in the CreoStats sitemap</label>
         </>}
         {section === 'Wishlist' && <>
+          <label>Section title<input value={site.wishlistTitle ?? ''} maxLength={80} placeholder="My wishlist"
+            onChange={event=>setSite({...site,wishlistTitle:event.target.value})}/></label>
           <p>Paste your existing affiliate URL from Amazon India, Flipkart, Myntra, Ajio, or Nykaa.</p>
           {(site.wishlist ?? []).map(item=>{
             const retailer = wishlistRetailer(item.url);
@@ -320,12 +324,22 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
         {section === 'Featured' && <>
           <Link href="/dashboard/chai">Review chai tips and notes</Link>
           <p>Choose Publish website to show your latest featured cards on your public page.</p>
-          {featured.length > 1 && <label>Card layout
+          <label>Featured layout
             <select value={site.featuredLayout ?? 'carousel'} onChange={event=>setSite({...site,featuredLayout:event.target.value as Site['featuredLayout']})}>
-              <option value="carousel">Swipe left and right</option>
-              <option value="stack">Stack vertically</option>
+              <option value="carousel">Single row (swipe)</option>
+              <option value="stack">Single column</option>
             </select>
-          </label>}
+          </label>
+          <fieldset className="stack" disabled={!hasPro}>
+            <legend>Inquiry and meeting cards · Pro</legend>
+            <label className="check"><input type="checkbox" checked={site.inquiryForm ?? false}
+              onChange={event=>setSite({...site,inquiryForm:event.target.checked})}/>Show inquiry form</label>
+            <small>Visitors fill in a message and send it to the public business email in Contact.</small>
+            <label>Google Calendar booking link<input type="url" maxLength={500} value={site.meetingUrl ?? ''}
+              placeholder="https://calendar.app.google/…"
+              onChange={event=>setSite({...site,meetingUrl:event.target.value.trim() || undefined})}/></label>
+            <small>Set Google Meet as the location in your Google Calendar appointment schedule.</small>
+          </fieldset>
           {featured.map((card,index)=>{
             function update(patch:Partial<FeaturedCard>) {
               setSite(current=>({...current,featuredCards:creatorFeaturedCards(current).map((item,i)=>i===index ? {...item,...patch} : item)}));
@@ -463,7 +477,16 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
             <option value="fox">Fox</option>
           </select>
         </label>}
-        <label>Theme<select value={site.theme} onChange={e=>setSite({...site,theme:e.target.value as Site['theme']})}>{Object.keys(themes).map(theme=><option value={theme} key={theme}>{theme === 'violet-horizon' ? 'Violet Horizon' : theme} · {themeLayouts[theme as Site['theme']] === 'social-buttons' ? 'Full buttons' : themeLayouts[theme as Site['theme']] === 'link-footer' ? 'Icons below links' : 'Header icons'}</option>)}</select></label>
+        <label>Theme<select value={previewTheme} onChange={event=>{
+          const theme = event.target.value as Site['theme'];
+          setProPreview(current=>({...current,theme:!hasPro && theme !== 'studio' ? theme : undefined}));
+          if (hasPro || theme === 'studio') setSite(current=>({...current,theme}));
+        }}>
+          {(Object.keys(themes) as Site['theme'][]).map(theme=><option value={theme} key={theme}>
+            {theme === 'violet-horizon' ? 'Violet Horizon' : theme} · {themeLayouts[theme] === 'social-buttons' ? 'Full buttons' : themeLayouts[theme] === 'link-footer' ? 'Icons below links' : 'Header icons'}
+            {theme !== 'studio' && (hasPro ? ' · Pro' : ' · Pro preview')}
+          </option>)}
+        </select></label>
         <div className="stack">
           <h3>Typography</h3>
           {(['headingFont','bodyFont'] as const).map((key,index)=><label key={key}>
@@ -505,7 +528,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
               {Object.entries(headerPresets).map(([key,preset])=><button type="button" className="button secondary" key={key}
                 aria-pressed={!previewSite.headerPath && previewSite.headerPreset===key} onClick={()=>{
                   const selected = key as Site['headerPreset'];
-                  if (!hasPro && isProHeaderPreset(selected)) {
+                  if (!hasPro) {
                     setProPreview(current=>({...current,header:selected}));
                   } else {
                     setProPreview(current=>({...current,header:undefined}));
@@ -515,10 +538,10 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                 {'src' in preset ? <img src={preset.src} alt="" width={128} height={56}/>
                   : <span className="header-preset-swatch" aria-hidden="true" style={{backgroundImage:preset.gradient}}/>}
                 <span className="header-preset-label">{preset.name}
-                  {'gradient' in preset && <span className="header-preset-pro">
+                  <span className="header-preset-pro">
                     {!hasPro && <LockKeyhole size={12} aria-hidden="true"/>}
                     <span>{hasPro ? 'Pro' : 'Pro preview'}</span>
-                  </span>}
+                  </span>
                 </span>
               </button>)}
             </div>

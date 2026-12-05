@@ -1,3 +1,4 @@
+import { InquiryForm } from './inquiry-form';
 import { SocialAppLink } from './social-app-link';
 import type { CSSProperties } from 'react';
 import { FeaturedCards } from './featured-cards';
@@ -130,6 +131,18 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner,previewSoc
         : <span className="featured-tile-action">{button}</span>)}
     </li>];
   });
+  if (site.inquiryForm && site.contact) featured.push(
+    <li className="featured-tile profile-contact" data-size="large" key="inquiry-form">
+      <h3>Inquiry form</h3>
+      <InquiryForm email={site.contact}/>
+    </li>
+  );
+  if (site.meetingUrl) featured.push(
+    <li className="featured-tile profile-contact" data-size="large" key="meeting-card">
+      <h3>Book a meeting</h3>
+      <a className="profile-link" href={site.meetingUrl} target="_blank" rel="noopener noreferrer">Choose a time</a>
+    </li>
+  );
   function renderProfileLink(block:Block) {
     const label = <>{block.icon && <LinkIcon icon={block.icon}/>}<span>{block.title}</span></>;
     return username
@@ -190,8 +203,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner,previewSoc
       {renderIcons(socialLinks,true)}
     </section>}
     {!!site.wishlist?.length && <section className="profile-wishlist stack">
-      <h3>My wishlist</h3>
-      <p>Some links are affiliate links. I may earn a commission.</p>
+      <h3>{site.wishlistTitle?.trim() || 'My wishlist'}</h3>
       <ul>
         {site.wishlist.map(item=>{
           const retailer = wishlistRetailer(item.url);

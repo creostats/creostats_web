@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { youtubeSubscriberCount } from '@/lib/youtube';
 import { requireCreatorSession } from '@/lib/supabase';
-import { isProHeaderPreset, siteSchema, usernameSchema } from '@/lib/site';
+import { siteSchema, usernameSchema } from '@/lib/site';
 
 export async function createSite(form: FormData) {
   const {client,user} = await requireCreatorSession();
@@ -30,10 +30,15 @@ export async function saveSite(payload: unknown, publish: boolean) {
     }
     return {error:'Check your profile, links, and wishlist. Each recommendation needs a product name and a supported retailer URL.'};
   }
-  if (site.data.animateProfile || site.data.mascot || isProHeaderPreset(site.data.headerPreset)) {
+  const proContactTools = site.data.inquiryForm || site.data.meetingUrl;
+  if (proContactTools && !site.data.contact && site.data.inquiryForm) return {error:'Add a public business email for your inquiry form.'};
+  const proTheme = site.data.theme !== 'studio';
+  if (proTheme || proContactTools || site.data.animateProfile || site.data.mascot || site.data.headerPreset) {
     const {data:pro,error:proError} = await client.from('creator_pro_access').select('owner_id').eq('owner_id',user.id).maybeSingle();
     if (proError) return {error:'Could not check Pro access. Try saving again.'};
-    if (!pro) return {error:isProHeaderPreset(site.data.headerPreset) ? 'Pro is required to save this header background.' : 'Pro is required for profile animations and mascots.'};
+    if (!pro && proTheme) return {error:'Choose Studio or upgrade to Pro to save this theme.'};
+    if (!pro && proContactTools) return {error:'Pro is required for inquiry forms and meeting cards.'};
+    if (!pro) return {error:site.data.headerPreset ? 'Pro is required to save this header background.' : 'Pro is required for profile animations and mascots.'};
   }
   const {error} = publish
     ? await client.rpc('publish_site',{payload:site.data})

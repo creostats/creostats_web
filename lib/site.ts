@@ -82,9 +82,6 @@ export const headerPresets = {
   bronze:{name:'Bronze silk',gradient:'repeating-linear-gradient(165deg, #ffe8aa15 0 1px, transparent 1px 6px), linear-gradient(120deg, #251b29, #a66f43 53%, #46283a)'},
   cloud:{name:'Violet mist',gradient:'radial-gradient(ellipse at 25% 75%, #a4a9f0, transparent 50%), radial-gradient(ellipse at 85% 20%, #b76baf, transparent 56%), linear-gradient(148deg, #473771, #21183c)'},
 } as const;
-export function isProHeaderPreset(preset:Site['headerPreset']) {
-  return preset !== undefined && 'gradient' in headerPresets[preset];
-}
 export function profileHeaderLayout(site:Site) {
   return site.headerLayout ?? (['violet-horizon','coast','slate','dusk'].includes(site.theme) ? 'full' : 'card');
 }
@@ -325,12 +322,19 @@ export const siteSchema = z.object({
 
   blocks: z.array(blockSchema).max(120),
   contact: z.union([z.email().max(160), z.literal('')]),
+  inquiryForm: z.boolean().optional(),
+  meetingUrl: urlSchema.refine(value=>{
+    const url = new URL(value);
+    return !url.port && (url.hostname === 'calendar.app.google'
+      || (url.hostname === 'calendar.google.com' && url.pathname.startsWith('/calendar/appointments/')));
+  }, 'Use a Google Calendar booking link.').optional(),
   contactWhatsApp: z.union([whatsappNumber, z.literal('')]).optional(),
   kit: z.string().max(2000),
   mediaKitDetails: mediaKitDetails.optional(),
   syncYouTube: z.boolean().optional(),
   featured: featureSchema.optional(),
   featuredCards: z.array(featureSchema).max(12).optional(),
+  wishlistTitle: z.string().trim().max(80).optional(),
   wishlist: z.array(wishlistItem).max(20).optional(),
   featuredLayout: z.enum(['carousel','stack']).optional(),
 }).refine(site=>{
