@@ -11,7 +11,7 @@ import { MediaKitDocument } from '@/components/media-kit-document';
 import { defaultChaiAmount, maxChaiAmount } from '@/lib/site';
 import { ShareProfile } from '@/components/share-profile';
 import { categories, creatorFeaturedCards, featureKinds, featureIcons, featureTones, isProCardFinish, proCardFinishes, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
-import { lookupYouTubeSubscribers, saveSite, setMediaKitShare, uploadCreatorImage } from './actions';
+import { lookupYouTubeSubscribers, resolveAffiliateImage, saveSite, setMediaKitShare, uploadCreatorImage } from './actions';
 import { useRouter } from 'next/navigation';
 import { MediaKitFields } from './media-kit-fields';
 import { DashboardLanguageContext, DashboardText, type DashboardLanguage } from './dashboard-text';
@@ -318,7 +318,14 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
             }));
             return <fieldset className="stack featured-controls" key={item.id}>
               <legend>{item.title || 'New recommendation'}</legend>
-              <label>Affiliate URL<input type="url" maxLength={500} placeholder="https://" value={item.url} onChange={event=>update({url:event.target.value})}/></label>
+              <label>Affiliate URL<input type="url" maxLength={500} placeholder="https://" value={item.url} onChange={event=>update({url:event.target.value, imageUrl:undefined})} onBlur={async event=>{
+                const url = event.currentTarget.value;
+                if (!wishlistRetailer(url) || item.imageUrl) return;
+                const imageUrl = await resolveAffiliateImage(url).catch(()=>null);
+                if (!imageUrl) return;
+                setSite(current=>({...current,wishlist:current.wishlist?.map(row=>
+                  row.id === item.id && row.url === url && !row.imageUrl ? {...row,imageUrl} : row)}));
+              }}/></label>
               {item.url && <p>{retailer || 'Use a supported retailer link.'}</p>}
               <label>Product name<input maxLength={100} value={item.title} onChange={event=>update({title:event.target.value})}/></label>
               <label>Image URL (optional)<input type="url" maxLength={500} value={item.imageUrl ?? ''} onChange={event=>update({imageUrl:event.target.value})}/></label>
@@ -333,7 +340,6 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
           }))}>Add recommendation</button></div>}
         </>}
         {section === 'Featured' && <>
-          <Link href="/dashboard/chai">View treats and messages</Link>
           <p>Add cards for things you want visitors to see, such as a video, a link, or a treat.</p>
           <label>Card layout
             <select value={site.featuredLayout ?? 'carousel'} onChange={event=>setSite({...site,featuredLayout:event.target.value as Site['featuredLayout']})}>

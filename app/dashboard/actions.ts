@@ -1,5 +1,6 @@
 'use server';
 
+import { affiliateImage } from '@/lib/affiliate-image';
 import { redirect } from 'next/navigation';
 import { youtubeSubscriberCount } from '@/lib/youtube';
 import { requireCreatorSession } from '@/lib/supabase';
@@ -101,4 +102,10 @@ export async function setMediaKitShare(enabled:boolean) {
   if (typeof enabled !== 'boolean') return {error:'Invalid share setting.'};
   const {error} = await client.rpc('set_media_kit_share',{enabled});
   return {error:error ? 'Sharing could not be updated.' : null};
+}
+
+export async function resolveAffiliateImage(value:unknown) {
+  await requireCreatorSession();
+  if (typeof value !== 'string' || value.length > 500) return null;
+  return affiliateImage(value.trim());
 }

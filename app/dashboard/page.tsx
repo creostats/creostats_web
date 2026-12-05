@@ -1,3 +1,4 @@
+import { socialAppDestination } from '@/lib/social-app';
 import Link from 'next/link';
 import { ShareProfile } from '@/components/share-profile';
 import { StoryCardActions } from '@/components/story-card-actions';
@@ -54,15 +55,6 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{st
       </div>
       <div className="row studio-dashboard-actions">
         {published && <ShareProfile name={published.name} path={websiteUrl} label="Share" showCopy/>}
-        {!pro.error && (pro.data
-          ? <Link className="button secondary" href="/dashboard/pro">Manage Pro</Link>
-          : <Link className="studio-pro-link" href="/dashboard/pro" aria-label="Explore Pro custom images">
-            <span className="studio-pro-images" aria-hidden="true">
-              <img src="/headers/indigo-sunset.webp" width={30} height={30} alt=""/>
-              <img src="/profile-art/notebooks.webp" width={30} height={30} alt=""/>
-            </span>
-            <span><strong>Explore Pro</strong><small>Custom images</small></span>
-          </Link>)}
         <form action={signOut}><button className="button secondary">Sign out</button></form>
       </div>
     </header>
@@ -72,6 +64,20 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{st
           <DashboardText en="View treats" hi="ट्रीट देखें" hinglish="Treats dekho"/>
         </Link>
       </div>
+      {!pro.error && (pro.data ? <div><Link className="button secondary" href="/dashboard/pro">Manage Pro</Link></div>
+        : <section className="card studio-pro-promotion">
+          <div className="stack">
+            <h2>Make your page your own with Pro</h2>
+            <p>Upload your own header images and product covers, pick premium themes and card designs, and add booking or inquiry cards.</p>
+            <div><Link className="button" href="/dashboard/pro">View Pro plans</Link></div>
+          </div>
+          <div className="studio-pro-art" aria-hidden="true">
+            <div className="studio-pro-art-header"/>
+            <div className="studio-pro-art-avatar"/>
+            <div className="studio-pro-art-line"/>
+            <div className="studio-pro-art-card"/>
+          </div>
+        </section>)}
       <section className="stack" aria-labelledby="dashboard-orders">
         <div className="row between">
           <h2 id="dashboard-orders"><DashboardText en="UPI store orders" hi="UPI स्टोर ऑर्डर" hinglish="UPI store orders"/></h2>
@@ -119,6 +125,8 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{st
               <a href={'/'+row.username+'/'+slug}>{block.title}</a>
               <strong>{linkCounts.error ? '—' : (countBySlug.get(slug) ?? 0).toLocaleString()} clicks</strong>
               <div className="row">
+                {socialAppDestination(block.content) && <ShareProfile name={block.title}
+                  path={new URL('/'+row.username+'/'+slug+'/open',origin).href} copyOnlyLabel="Copy app link"/>}
                 <a href={'/dashboard/qr?link='+encodeURIComponent(slug)} download>Download QR</a>
                 <StoryCardActions kind="link" slug={slug}/>
               </div>
