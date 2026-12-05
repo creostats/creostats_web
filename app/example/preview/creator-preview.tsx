@@ -1,5 +1,7 @@
 'use client';
 
+import { Mail } from 'lucide-react';
+import { z } from 'zod';
 import { useSyncExternalStore } from 'react';
 import { SiteCard } from '@/components/site-card';
 import { siteSchema } from '@/lib/site';
@@ -12,6 +14,7 @@ function subscribe(onChange:()=>void) {
 export function CreatorPreview() {
   const hash = useSyncExternalStore(subscribe,()=>window.location.hash,()=>null);
   const fields = new URLSearchParams(hash?.slice(1));
+  const contact = z.email().max(160).safeParse(fields.get('contact')).data;
   const site = siteSchema.safeParse({
     name:fields.get('name'),
     bio:fields.get('bio') ?? '',
@@ -32,7 +35,11 @@ export function CreatorPreview() {
       </section>
       <section className="profile-contact stack">
         <h3>Work with me</h3>
-        <p>Brand partnerships and collaborations. Contact details can be added when this page is published.</p>
+        {contact ? <div className="profile-contact-actions">
+          <a className="profile-link" data-method="email" href={'mailto:'+encodeURIComponent(contact).replace(/%40/g,'@')}>
+            <Mail size={18} aria-hidden="true"/><span style={{overflowWrap:'anywhere'}}>{contact}</span>
+          </a>
+        </div> : <p>Brand partnerships and collaborations.</p>}
       </section>
     </>}/> : <p>{hash === null ? 'Loading preview…' : 'This preview link is incomplete.'}</p>}
   </main>;
