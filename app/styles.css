@@ -1472,24 +1472,72 @@ body:has(> .public-creator-page > .creator-card) > .footer > .creator-footer-lin
   border-color:var(--custom-card-color);
 }
 
+
 .card-finish-swatch { --tile-accent:#7651a8; --tile-wash:#efdfff; }
-:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="dotted"]) {
-  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
-  background:radial-gradient(circle,var(--finish-ink) 1px,transparent 1.4px) 0 0 / 9px 9px, color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+:is(.creator-card .featured-tile,.card-finish-swatch)[data-surface="dotted"] {
+  --finish-art:radial-gradient(circle,var(--finish-ink) 0 1px,transparent 1.6px) 3px 3px / 15px 15px;
 }
 :is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="grid"],[data-surface="canopyPhoto"]) {
-  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
-  background:linear-gradient(var(--finish-ink) 1px,transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg,var(--finish-ink) 1px,transparent 1px) 0 0 / 14px 14px, color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+  --finish-art:radial-gradient(circle,var(--finish-ink) 0 1.5px,transparent 2px) 50% 50% / 24px 24px,
+    linear-gradient(var(--finish-ink) 1px,transparent 1px) 50% 50% / 24px 24px,
+    linear-gradient(90deg,var(--finish-ink) 1px,transparent 1px) 50% 50% / 24px 24px;
 }
 :is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="waves"],[data-surface="sunsetPhoto"]) {
-  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
-  background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 9px,var(--finish-ink) 10px 11px,transparent 12px 18px), color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+  --finish-art:repeating-radial-gradient(ellipse at 110% 115%,transparent 0 11px,var(--finish-ink) 12px 13px,transparent 14px 21px);
 }
 :is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="diagonal"],[data-surface="notebookPhoto"]) {
-  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
-  background:repeating-linear-gradient(130deg,transparent 0 8px,var(--finish-ink) 8px 9px), color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+  --finish-art:repeating-linear-gradient(145deg,transparent 0 13px,var(--finish-ink) 14px 15px,transparent 16px 25px);
 }
 :is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="confetti"],[data-surface="teaPhoto"]) {
-  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
-  background:radial-gradient(circle at 4px 5px,var(--finish-ink) 1px,transparent 2px) 0 0 / 15px 13px, radial-gradient(circle at 9px 10px,var(--finish-ink) 1px,transparent 2px) 0 0 / 19px 17px, color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+  --finish-art:radial-gradient(ellipse at 7px 6px,var(--finish-ink) 0 1.5px,transparent 2px) 0 0 / 29px 21px,
+    radial-gradient(ellipse at 15px 13px,var(--finish-ink) 0 1px,transparent 1.8px) 0 0 / 23px 31px;
+}
+:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="dotted"],[data-surface="grid"],[data-surface="waves"],[data-surface="diagonal"],[data-surface="confetti"],[data-surface="sunsetPhoto"],[data-surface="canopyPhoto"],[data-surface="notebookPhoto"],[data-surface="teaPhoto"]) {
+  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 35%,transparent);
+  --finish-paper:color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 22%,white);
+  background:linear-gradient(112deg,var(--finish-paper) 6%,color-mix(in srgb,var(--finish-paper) 88%,transparent) 36%,transparent 84%),
+    var(--finish-art), var(--finish-paper);
+}
+.pattern-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+.pattern-pro-label { margin-inline-start:.25rem; padding:.12rem .45rem; border-radius:999px; background:#f1e8ff; color:#61399a; font-size:.72rem; }
+.pattern-choice {
+  display:grid;
+  gap:.3rem;
+  min-width:0;
+  padding:.33rem;
+  border:1px solid #dce3ee;
+  border-radius:10px;
+  background:#fff;
+  color:#202840;
+  cursor:pointer;
+  text-align:left;
+}
+.pattern-choice .card-finish-swatch { aspect-ratio:3.65; border-radius:5px; }
+.pattern-choice-label { display:flex; align-items:center; justify-content:space-between; gap:.2rem; padding:0 .22rem .1rem; font-size:.78rem; font-weight:650; }
+.pattern-choice-label svg { flex:none; visibility:hidden; }
+.pattern-choice:hover { border-color:#9b80ca; }
+.pattern-choice[aria-pressed="true"] { border-color:#7445bb; background:#f7f0ff; }
+.pattern-choice[aria-pressed="true"] .pattern-choice-label svg { visibility:visible; color:#7445bb; }
+.pattern-choice:focus-visible { outline:2px solid #7445bb; outline-offset:2px; }
+
+:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="dotted"],[data-surface="confetti"],[data-surface="orbitDots"],[data-surface="bubbleDots"],[data-surface="teaPhoto"]) {
+  --dot-main:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 58%,transparent);
+  --dot-secondary:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 44%,#e57c9d);
+  --dot-paper:color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 52%,white);
+  background:var(--dot-art),var(--dot-paper);
+}
+:is(.creator-card .featured-tile,.card-finish-swatch)[data-surface="dotted"] {
+  --dot-art:radial-gradient(circle,var(--dot-main) 0 1px,transparent 1.5px) 2px 2px / 10px 10px;
+}
+:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="confetti"],[data-surface="teaPhoto"]) {
+  --dot-art:radial-gradient(circle at 4px 5px,var(--dot-main) 0 1.3px,transparent 1.8px) 0 0 / 17px 15px,
+    radial-gradient(circle at 10px 9px,var(--dot-secondary) 0 1px,transparent 1.5px) 0 0 / 13px 12px;
+}
+:is(.creator-card .featured-tile,.card-finish-swatch)[data-surface="orbitDots"] {
+  --dot-art:radial-gradient(circle at 4px 4px,var(--dot-main) 0 1px,transparent 1.6px) 0 0 / 12px 12px,
+    radial-gradient(circle at 10px 10px,var(--dot-secondary) 0 1px,transparent 1.6px) 0 0 / 12px 12px;
+}
+:is(.creator-card .featured-tile,.card-finish-swatch)[data-surface="bubbleDots"] {
+  --dot-art:radial-gradient(circle at 5px 5px,var(--dot-main) 0 1.8px,transparent 2.3px) 0 0 / 21px 21px,
+    radial-gradient(circle at 15px 15px,var(--dot-secondary) 0 1px,transparent 1.6px) 0 0 / 21px 21px;
 }

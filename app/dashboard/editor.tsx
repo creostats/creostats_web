@@ -5,7 +5,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Link from 'next/link';
-import { ChevronDown, GripVertical, UserRound, LayoutList, Palette, Mail, ContactRound, Store, Star, ShoppingBag, LockKeyhole } from 'lucide-react';
+import { Check, ChevronDown, GripVertical, UserRound, LayoutList, Palette, Mail, ContactRound, Store, Star, ShoppingBag, LockKeyhole } from 'lucide-react';
 import { LinkIcon, SiteCard } from '@/components/site-card';
 import { MediaKitDocument } from '@/components/media-kit-document';
 import { defaultChaiAmount, maxChaiAmount } from '@/lib/site';
@@ -421,21 +421,21 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                     </select></label>
                   </div>
                   <fieldset className="stack">
-                    <legend>Generated patterns · Pro</legend>
+                    <legend>Patterns <span className="pattern-pro-label">{hasPro ? 'Pro' : 'Pro preview'}</span></legend>
                     <div className="row profile-colors">
                       <label>Pattern color<input type="color" value={card.patternColor ?? '#7651a8'}
                         onChange={event=>update({patternColor:event.target.value})}/></label>
                       {card.patternColor && <button type="button" onClick={()=>update({patternColor:undefined})}>Reset pattern color</button>}
                     </div>
-                    <div className="header-preset-grid">
-                      {(Object.keys(cardFinishPatterns) as (keyof typeof cardFinishPatterns)[]).map(surface=><button type="button" className="button secondary" key={surface}
+                    <div className="pattern-gallery">
+                      {(Object.keys(cardFinishPatterns) as (keyof typeof cardFinishPatterns)[]).map(surface=><button type="button" className="pattern-choice" key={surface}
                         aria-pressed={(finishPreview?.cardId === cardId ? finishPreview.surface : card.surface) === surface}
                         onClick={()=>{
                           if (hasPro) update({surface});
                           else setFinishPreview({cardId,surface});
                         }}>
                         <span className="header-preset-swatch card-finish-swatch" data-surface={surface} aria-hidden="true" style={{'--custom-pattern-color':card.patternColor,'--custom-card-color':card.cardColor} as React.CSSProperties}/>
-                        {proCardFinishes[surface]}{!hasPro && ' · Preview'}
+                        <span className="pattern-choice-label">{cardFinishPatterns[surface]}<Check size={14} aria-hidden="true"/></span>
                       </button>)}
                     </div>
                   </fieldset>
