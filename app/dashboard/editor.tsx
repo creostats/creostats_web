@@ -10,7 +10,7 @@ import { LinkIcon, SiteCard } from '@/components/site-card';
 import { MediaKitDocument } from '@/components/media-kit-document';
 import { defaultChaiAmount, maxChaiAmount } from '@/lib/site';
 import { ShareProfile } from '@/components/share-profile';
-import { categories, creatorFeaturedCards, featureKinds, featureTones, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
+import { categories, creatorFeaturedCards, featureKinds, featureIcons, featureTones, isProCardFinish, proCardFinishes, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
 import { lookupYouTubeSubscribers, saveSite, setMediaKitShare, uploadCreatorImage } from './actions';
 import { useRouter } from 'next/navigation';
 import { MediaKitFields } from './media-kit-fields';
@@ -88,19 +88,24 @@ function EditorBlock({block,expanded,onToggle,onChange,onDelete,onDuplicate,onCo
   </div>;
 }
 export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,initialSection='Profile'}:{initial:Site;initialSection?:'Profile'|'Contact';hasPro:boolean;analytics:ReactNode;mediaKitPath?:string;mediaKitToken?:string}) {
-  const [site,setSite] = useState(initial);
+  const [site,setSite] = useState(()=>({...initial,featuredCards:creatorFeaturedCards(initial),inquiryForm:undefined as Site['inquiryForm'],meetingUrl:undefined as Site['meetingUrl']}));
   const [animationReplay,setAnimationReplay] = useState(0);
   const [openBlockId,setOpenBlockId] = useState<string | null>(null);
   const [openFeaturedId,setOpenFeaturedId] = useState<string | null>(null);
   const [proPreview,setProPreview] = useState<{
     animation?:ProfileAnimation | ''; mascot?:Site['mascot'] | ''; fonts?:ProfileTypography; banner?:boolean; header?:Site['headerPreset']; theme?:Site['theme'];
   }>({});
+  const [finishPreview,setFinishPreview] = useState<{cardId:string;surface:FeaturedCard['surface']} | null>(null);
   const trial = hasPro ? {} : proPreview;
   const previewTheme = trial.theme ?? site.theme;
   const typography = {...resolveProfileTypography({...site,theme:previewTheme}),...trial.fonts};
   const previewSite:Site = {
     ...site,
     theme:previewTheme,
+    ...(!hasPro && finishPreview ? {
+      featuredCards:creatorFeaturedCards(site).map((card,index)=>
+        (card.id ?? 'legacy-' + index) === finishPreview.cardId ? {...card,surface:finishPreview.surface} : card),
+    } : {}),
     animateProfile:trial.animation === undefined ? site.animateProfile : Boolean(trial.animation),
     profileAnimation:trial.animation === undefined ? site.profileAnimation : trial.animation || undefined,
     mascot:trial.mascot === '' ? undefined : trial.mascot ?? site.mascot,
@@ -336,21 +341,11 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
               <option value="stack">Single column</option>
             </select>
           </label>
-          <fieldset className="stack" disabled={!hasPro}>
-            <legend>Inquiry and meeting cards · Pro</legend>
-            <label className="check"><input type="checkbox" checked={site.inquiryForm ?? false}
-              onChange={event=>setSite({...site,inquiryForm:event.target.checked})}/>Show inquiry form</label>
-            <small>Visitors fill in a message and send it to the public business email in Contact.</small>
-            <label>Google Calendar booking link<input type="url" maxLength={500} value={site.meetingUrl ?? ''}
-              placeholder="https://calendar.app.google/…"
-              onChange={event=>setSite({...site,meetingUrl:event.target.value.trim() || undefined})}/></label>
-            <small>Set Google Meet as the location in your Google Calendar appointment schedule.</small>
-          </fieldset>
           {featured.map((card,index)=>{
             function update(patch:Partial<FeaturedCard>) {
               setSite(current=>({...current,featuredCards:creatorFeaturedCards(current).map((item,i)=>i===index ? {...item,...patch} : item)}));
             }
-            const canLink = !['support','thanks'].includes(card.kind);
+            const canLink = !['support','thanks','inquiry'].includes(card.kind);
             const cardId = card.id ?? 'legacy-' + index;
             const expanded = openFeaturedId === cardId;
             function moveCard(destination: number) {
@@ -378,7 +373,10 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                       };
                     });
                   }}>
-                    {Object.entries(featureKinds).filter(([kind])=>kind!=='connect').map(([kind,label])=><option key={kind} value={kind}>{label}</option>)}
+                    {Object.entries(featureKinds).filter(([kind])=>kind!=='connect').map(([kind,label])=><option key={kind} value={kind}
+                      disabled={!hasPro && (kind === 'inquiry' || kind === 'meeting')}>
+                      {label}{(kind === 'inquiry' || kind === 'meeting') && ' · Pro'}
+                    </option>)}
                   </select></label>
                   <div className="split">
                     <label>Card size<select value={card.size ?? 'large'} onChange={event=>update({size:event.target.value as FeaturedCard['size']})}>
@@ -389,12 +387,26 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                       {featureTones.map(tone=><option key={tone} value={tone}>{tone}</option>)}
                     </select></label>
                   </div>
+                  <label>Card icon<select value={card.icon ?? 'auto'} onChange={event=>update({icon:event.target.value as FeaturedCard['icon']})}>
+                    {Object.entries(featureIcons).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+                  </select></label>
                   <div className="split">
                     <label>Card alignment<select value={card.align ?? 'left'} onChange={event=>update({align:event.target.value as FeaturedCard['align']})}>
                       <option value="left">Left</option><option value="center">Center</option>
                     </select></label>
-                    <label>Card finish<select value={card.surface ?? 'soft'} onChange={event=>update({surface:event.target.value as FeaturedCard['surface']})}>
+                    <label>Card finish<select value={(finishPreview?.cardId === cardId ? finishPreview.surface : card.surface) ?? 'soft'} onChange={event=>{
+                      const surface = event.target.value as FeaturedCard['surface'];
+                      if (!hasPro && isProCardFinish(surface)) {
+                        setFinishPreview({cardId,surface});
+                      } else {
+                        setFinishPreview(null);
+                        update({surface});
+                      }
+                    }}>
                       <option value="soft">Soft fill</option><option value="outline">Outline</option><option value="plain">Plain</option>
+                      {Object.entries(proCardFinishes).map(([value,label])=><option key={value} value={value}>
+                        {label} · {hasPro ? 'Pro' : 'Pro preview'}
+                      </option>)}
                     </select></label>
                   </div>
                   <div className="row profile-colors">
@@ -404,10 +416,12 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                   </div>
                   <label>{card.kind === 'support' ? 'Treat title' : 'Custom title'}<input maxLength={100} placeholder={card.kind === 'support' ? featureKinds.support : undefined} value={card.title ?? ''} onChange={event=>update({title:event.target.value})}/></label>
                   <label>Description<textarea maxLength={500} value={card.description ?? ''} onChange={event=>update({description:event.target.value})}/></label>
-                  {canLink && <label>{card.kind === 'video' ? 'Video URL' : card.kind === 'affiliate' ? 'Affiliate URL' : card.kind === 'link' ? 'Destination URL' : 'Destination URL (optional)'}
-                    <input type="url" placeholder="https://" maxLength={500} value={card.url ?? ''} onChange={event=>update({url:event.target.value})}/>
+                  {canLink && <label>{card.kind === 'meeting' ? 'Google Calendar booking link' : card.kind === 'video' ? 'Video URL' : card.kind === 'affiliate' ? 'Affiliate URL' : card.kind === 'link' ? 'Destination URL' : 'Destination URL (optional)'}
+                    <input type="url" placeholder={card.kind === 'meeting' ? 'https://calendar.app.google/…' : 'https://'} maxLength={500} value={card.url ?? ''} onChange={event=>update({url:event.target.value})}/>
                   </label>}
-                  {card.kind !== 'thanks' && <label>Button text (optional)<input maxLength={40} value={card.buttonLabel ?? ''} onChange={event=>update({buttonLabel:event.target.value})}/></label>}
+                  {card.kind === 'meeting' && <small>Set Google Meet as the location in your Google Calendar appointment schedule.</small>}
+                  {card.kind === 'inquiry' && <small>Messages go to the public business email in Contact.</small>}
+                  {card.kind !== 'thanks' && card.kind !== 'inquiry' && <label>Button text (optional)<input maxLength={40} value={card.buttonLabel ?? ''} onChange={event=>update({buttonLabel:event.target.value})}/></label>}
                   {card.kind === 'support' && <>
                     <label>UPI ID<input maxLength={120} placeholder="yourname@bank" value={card.upiId ?? ''} onChange={event=>update({upiId:event.target.value})}/></label>
                     <label>Treat amount (₹)
@@ -433,10 +447,10 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
           {featured.length < 12 && <div><button className="button secondary" type="button" onClick={()=>{
             const id = crypto.randomUUID();
             setSite(current=>({
-              ...current,featuredCards:[...creatorFeaturedCards(current),{id,kind:'promotion',size:'small'}],
+              ...current,featuredCards:[...creatorFeaturedCards(current),{id,kind:'custom'}],
             }));
             setOpenFeaturedId(id);
-          }}>Add featured card</button></div>}
+          }}>Add feature card</button></div>}
           <h3>Page content</h3>
         {hasPro ? <label>Banner below your links (Pro)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{
           const file = event.currentTarget.files?.[0];

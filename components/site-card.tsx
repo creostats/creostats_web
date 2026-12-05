@@ -4,10 +4,10 @@ import type { CSSProperties } from 'react';
 import { FeaturedCards } from './featured-cards';
 import { ShareProfile } from './share-profile';
 import { youtubeThumbnail } from '@/lib/youtube-thumbnail';
-import { Globe, Mail, ShoppingBag, Play, Coffee, Megaphone, Sparkles, Gift, Star, Link2 } from 'lucide-react';
+import { Globe, Mail, ShoppingBag, Play, Coffee, Megaphone, Sparkles, Gift, Star, Link2, ContactRound } from 'lucide-react';
 import { siDiscord, siPinterest, siReddit, siSnapchat, siThreads, siTwitch, siDribbble, siFacebook, siGithub, siGoogleplay, siInstagram, siTelegram, siTiktok, siWhatsapp, siX, siYoutube, siYoutubeshorts } from 'simple-icons';
 import { ProfileMascot } from './profile-mascot';
-import { creatorFeaturedCards, defaultChaiAmount, featureKinds, whatsappNumber, linkIcons, linkSlug, headerPresets, profileHeaderLayout, profileMascotsEnabled, profileAnimationStyle, profileFontStack, profileFonts, resolveProfileTypography, themeLayouts, themes, wishlistRetailer, urlSchema, type Block, type Site } from '@/lib/site';
+import { creatorFeaturedCards, defaultChaiAmount, featureKinds, whatsappNumber, linkIcons, linkSlug, headerPresets, profileHeaderLayout, profileMascotsEnabled, profileAnimationStyle, profileFontStack, profileFonts, resolveProfileTypography, themeLayouts, themes, wishlistRetailer, meetingBookingUrl, urlSchema, type Block, type Site } from '@/lib/site';
 
 const brandIcons = {
   youtube: siYoutube,
@@ -102,47 +102,42 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner,previewSoc
     thanks:{icon:Sparkles,tone:'gold',action:''},
     link:{icon:Link2,tone:'ocean',action:'Open link'},
     custom:{icon:Star,tone:'signature',action:'Learn more'},
+    inquiry:{icon:Mail,tone:'ocean',action:''},
+    meeting:{icon:ContactRound,tone:'ocean',action:'Choose a time'},
     affiliate:{icon:ShoppingBag,tone:'gold',action:'View recommendation'},
   };
+  const customCardIcons = {star:Star,link:Link2,gift:Gift,mail:Mail,play:Play,coffee:Coffee,sparkle:Sparkles};
   const featured = creatorFeaturedCards(site).flatMap((card,index)=>{
     if (card.kind === 'none' || card.kind === 'connect') return [];
     const style = featureStyles[card.kind];
-    const Icon = style.icon;
+    const choice = card.icon ?? 'auto';
+    const Icon = choice === 'none' ? null : choice === 'auto' ? style.icon : customCardIcons[choice];
     const chai = card.kind === 'support';
     const amount = card.chaiAmount ?? defaultChaiAmount;
     const cardKey = card.id ?? String(index);
-    const target = chai ? (username ? '/' + username + '/support/chai?card=' + cardKey : '#chai') : card.url;
+    const target = chai ? (username ? '/' + username + '/support/chai?card=' + cardKey : '#chai') : card.kind === 'meeting' ? meetingBookingUrl.safeParse(card.url).data : card.url;
     const action = card.buttonLabel || (chai ? 'Send a treat · ₹' + amount.toLocaleString('en-IN') : style.action);
     const thumbnail = card.kind === 'video' ? youtubeThumbnail(card.url) : null;
     const image = thumbnail && <img className="featured-video-thumbnail" src={thumbnail} width={480} height={360} loading="lazy" alt=""/>;
-    const button = chai ? <><Coffee size={17} aria-hidden="true"/>{action}</> : action;
+    const button = chai && Icon ? <><Icon size={17} aria-hidden="true"/>{action}</> : action;
     return [<li className={chai ? 'featured-tile featured-chai' : 'featured-tile'} key={card.id ?? index} data-size={card.size ?? 'large'} data-tone={card.tone ?? style.tone} data-align={card.align ?? 'left'} data-surface={card.surface ?? 'soft'}>
       {chai && <img className="featured-chai-photo" src="/profile-art/chai.webp" alt=""/>}
       {image
         ? username && target
           ? <SocialAppLink destination={target} className="featured-video-preview" href={target} rel="noopener noreferrer" aria-label={`Watch ${card.title || 'featured video'}`}>{image}</SocialAppLink>
           : image
-        : !chai && <span className="featured-tile-icon"><Icon size={19} aria-hidden="true"/></span>}
+        : !chai && Icon && <span className="featured-tile-icon"><Icon size={19} aria-hidden="true"/></span>}
       <h3 style={{color:card.titleColor}}>{card.title || featureKinds[card.kind]}</h3>
       {card.kind === 'affiliate' && <small>Affiliate link · I may earn a commission.</small>}
       {card.description && <p className="preserve">{card.description}</p>}
+      {card.kind === 'inquiry' && (site.contact && username
+        ? <InquiryForm email={site.contact}/>
+        : <small>{site.contact ? 'Visitors can send a message from your live page.' : 'Add a public business email in Contact.'}</small>)}
       {target && action && (username
         ? <SocialAppLink destination={target} className="featured-tile-action" href={target} rel={card.kind === 'affiliate' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>{button}</SocialAppLink>
         : <span className="featured-tile-action">{button}</span>)}
     </li>];
   });
-  if (site.inquiryForm && site.contact) featured.push(
-    <li className="featured-tile profile-contact" data-size="large" key="inquiry-form">
-      <h3>Inquiry form</h3>
-      <InquiryForm email={site.contact}/>
-    </li>
-  );
-  if (site.meetingUrl) featured.push(
-    <li className="featured-tile profile-contact" data-size="large" key="meeting-card">
-      <h3>Book a meeting</h3>
-      <a className="profile-link" href={site.meetingUrl} target="_blank" rel="noopener noreferrer">Choose a time</a>
-    </li>
-  );
   function renderProfileLink(block:Block) {
     const label = <>{block.icon && <LinkIcon icon={block.icon}/>}<span>{block.title}</span></>;
     return username

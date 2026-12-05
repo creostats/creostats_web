@@ -54,11 +54,24 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{st
       </div>
       <div className="row studio-dashboard-actions">
         {published && <ShareProfile name={published.name} path={websiteUrl} label="Share" showCopy/>}
-        {!pro.error && <Link className="button secondary" href="/dashboard/pro">{pro.data ? 'Manage Pro' : 'View Pro plans'}</Link>}
+        {!pro.error && (pro.data
+          ? <Link className="button secondary" href="/dashboard/pro">Manage Pro</Link>
+          : <Link className="studio-pro-link" href="/dashboard/pro" aria-label="Explore Pro custom images">
+            <span className="studio-pro-images" aria-hidden="true">
+              <img src="/headers/indigo-sunset.webp" width={30} height={30} alt=""/>
+              <img src="/profile-art/notebooks.webp" width={30} height={30} alt=""/>
+            </span>
+            <span><strong>Explore Pro</strong><small>Custom images</small></span>
+          </Link>)}
         <form action={signOut}><button className="button secondary">Sign out</button></form>
       </div>
     </header>
     <Editor initial={site} initialSection={params.section === 'contact' ? 'Contact' : undefined} hasPro={Boolean(pro.data)} mediaKitPath={hasMediaKit(site) ? '/'+row.username+'/media-kit' : undefined} mediaKitToken={mediaKitShare.data?.token} analytics={<>
+      <div className="row">
+        <Link className="button secondary" href="/dashboard/chai">
+          <DashboardText en="View treats" hi="ट्रीट देखें" hinglish="Treats dekho"/>
+        </Link>
+      </div>
       <section className="stack" aria-labelledby="dashboard-orders">
         <div className="row between">
           <h2 id="dashboard-orders"><DashboardText en="UPI store orders" hi="UPI स्टोर ऑर्डर" hinglish="UPI store orders"/></h2>

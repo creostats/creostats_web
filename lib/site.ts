@@ -162,12 +162,29 @@ export const maxChaiAmount = 100000;
 
 export const featureKinds = {
   connect:'Connect with me', video:'Featured video', support:'Buy me a treat',
-  shoutout:'Shoutout', promotion:'Promotion', thanks:'Thank-you note', link:'Featured link', custom:'Custom card', affiliate:'Affiliate link',
+  shoutout:'Shoutout', promotion:'Promotion', thanks:'Thank-you note', link:'Featured link', custom:'Custom card', affiliate:'Affiliate link', inquiry:'Inquiry form', meeting:'Book a meeting',
+} as const;
+export const featureIcons = {
+  auto:'Default icon', none:'No icon', star:'Star', link:'Link', gift:'Gift',
+  mail:'Email', play:'Play', coffee:'Cup', sparkle:'Sparkle',
 } as const;
 export const featureTones = ['signature','berry','ocean','gold','forest'] as const;
+export const meetingBookingUrl = urlSchema.refine(value=>{
+    const url = new URL(value);
+    return !url.port && (url.hostname === 'calendar.app.google'
+      || (url.hostname === 'calendar.google.com' && url.pathname.startsWith('/calendar/appointments/')));
+  }, 'Use a Google Calendar booking link.');
+export const proCardFinishes = {
+  gradient:'Gradient glow', glass:'Frosted glass', dotted:'Fine dots', metallic:'Metallic sheen',
+} as const;
+
+export function isProCardFinish(finish:FeaturedCard['surface']) {
+  return finish !== undefined && Object.hasOwn(proCardFinishes,finish);
+}
+
 const featureSchema = z.object({
   id:z.uuid().optional(),
-  kind:z.enum(['connect','video','support','shoutout','promotion','thanks','link','custom','affiliate','none']),
+  kind:z.enum(['connect','video','support','shoutout','promotion','thanks','link','custom','affiliate','inquiry','meeting','none']),
   title:z.string().trim().max(100).optional(),
   description:z.string().trim().max(500).optional(),
   url:z.union([urlSchema,z.literal('')]).optional(),
@@ -176,11 +193,13 @@ const featureSchema = z.object({
   chaiAmount:z.number().int().min(1).max(maxChaiAmount).optional(),
   size:z.enum(['small','large']).optional(),
   tone:z.enum(featureTones).optional(),
+  icon:z.enum(Object.keys(featureIcons) as [keyof typeof featureIcons, ...Array<keyof typeof featureIcons>]).optional(),
   buttonLabel:z.string().trim().max(40).optional(),
   align:z.enum(['left','center']).optional(),
-  surface:z.enum(['soft','outline','plain']).optional(),
+  surface:z.enum(['soft','outline','plain','gradient','glass','dotted','metallic']).optional(),
   titleColor:hexColor,
 }).refine(card=>{
+  if (card.kind === 'meeting') return meetingBookingUrl.safeParse(card.url).success;
   if (card.kind === 'support') return Boolean(card.upiId && card.upiPayee);
   if (card.kind === 'video' || card.kind === 'link' || card.kind === 'affiliate') return Boolean(card.url);
   if (card.kind === 'thanks' || card.kind === 'custom') return Boolean(card.title || card.description || card.url);
@@ -191,7 +210,11 @@ export type FeaturedCard = z.infer<typeof featureSchema>;
 
 export function creatorFeaturedCards(site: Site): FeaturedCard[] {
   const cards = site.featuredCards ?? (site.featured ? [site.featured] : []);
-  return cards.filter(card => card.kind !== 'connect' && card.kind !== 'none');
+  return [
+    ...cards.filter(card => card.kind !== 'connect' && card.kind !== 'none'),
+    ...(site.inquiryForm ? [{kind:'inquiry' as const}] : []),
+    ...(site.meetingUrl ? [{kind:'meeting' as const,url:site.meetingUrl}] : []),
+  ];
 }
 export const linkIcons = {
   website: 'Custom website',
@@ -323,17 +346,13 @@ export const siteSchema = z.object({
   blocks: z.array(blockSchema).max(120),
   contact: z.union([z.email().max(160), z.literal('')]),
   inquiryForm: z.boolean().optional(),
-  meetingUrl: urlSchema.refine(value=>{
-    const url = new URL(value);
-    return !url.port && (url.hostname === 'calendar.app.google'
-      || (url.hostname === 'calendar.google.com' && url.pathname.startsWith('/calendar/appointments/')));
-  }, 'Use a Google Calendar booking link.').optional(),
+  meetingUrl: meetingBookingUrl.optional(),
   contactWhatsApp: z.union([whatsappNumber, z.literal('')]).optional(),
   kit: z.string().max(2000),
   mediaKitDetails: mediaKitDetails.optional(),
   syncYouTube: z.boolean().optional(),
   featured: featureSchema.optional(),
-  featuredCards: z.array(featureSchema).max(12).optional(),
+  featuredCards: z.array(featureSchema).max(14).optional(),
   wishlistTitle: z.string().trim().max(80).optional(),
   wishlist: z.array(wishlistItem).max(20).optional(),
   featuredLayout: z.enum(['carousel','stack']).optional(),
