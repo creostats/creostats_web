@@ -44,7 +44,7 @@ export default async function Chai({params,searchParams}:{params:Promise<{userna
   if (!support?.upiId || !support.upiPayee) notFound();
   const amount = support.chaiAmount ?? defaultChaiAmount;
   const price = '₹' + amount.toLocaleString('en-IN');
-  const title = support.title || `Buy ${site.name} a chai`;
+  const title = support.title || `Buy ${site.name} a treat`;
   const upi = 'upi://pay?' + new URLSearchParams({pa:support.upiId,pn:support.upiPayee,am:amount.toFixed(2),cu:'INR',tn:title.slice(0,80)}).toString().replaceAll('+','%20');
   const qr = await QRCode.toDataURL(upi,{width:200,margin:2});
   return <main className="shell narrow stack public-creator-page">
@@ -56,7 +56,7 @@ export default async function Chai({params,searchParams}:{params:Promise<{userna
       <p>UPI ID <strong>{support.upiId}</strong></p>
     </article>
     <article className="card stack">
-      <h2>Leave a chai note</h2>
+      <h2>Leave a treat note</h2>
       <p>Your name and note appear after the creator checks your payment and approves the note.</p>
       {status && messages[status] && <p role="status">{messages[status]}</p>}
       {status !== 'sent' && <form className="stack" action={submitChai.bind(null,username,cardKey)}>

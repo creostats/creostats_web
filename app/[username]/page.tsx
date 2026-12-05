@@ -52,7 +52,7 @@ export default async function PublicWebsite({params}:Props) {
         </li>)}
       </ul>
     </section>}/>
-    {!!notes.data?.length && <section className="card stack"><h2>Chai notes</h2>
+    {!!notes.data?.length && <section className="card stack"><h2>Treat messages</h2>
       {notes.data.map((note:{fan_name:string;message:string}, index:number)=><blockquote className="stack" key={index}>
         <p className="preserve">{note.message}</p><strong>{note.fan_name}</strong>
       </blockquote>)}

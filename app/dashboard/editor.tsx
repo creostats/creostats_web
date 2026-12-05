@@ -87,7 +87,7 @@ function EditorBlock({block,expanded,onToggle,onChange,onDelete,onDuplicate,onCo
     </div>
   </div>;
 }
-export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,initialSection='Dashboard'}:{initial:Site;initialSection?:'Dashboard'|'Contact';hasPro:boolean;analytics:ReactNode;mediaKitPath?:string;mediaKitToken?:string}) {
+export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,initialSection='Profile'}:{initial:Site;initialSection?:'Profile'|'Contact';hasPro:boolean;analytics:ReactNode;mediaKitPath?:string;mediaKitToken?:string}) {
   const [site,setSite] = useState(initial);
   const [animationReplay,setAnimationReplay] = useState(0);
   const [openBlockId,setOpenBlockId] = useState<string | null>(null);
@@ -150,13 +150,16 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
   const translations:Record<string,{hi:string;hinglish:string}> = {
     Profile:{hi:'प्रोफ़ाइल',hinglish:'Meri profile'},
     Links:{hi:'लिंक',hinglish:'Mere links'},
-    Featured:{hi:'चुने हुए कार्ड',hinglish:'Featured cards'},
-    Wishlist:{hi:'पसंदीदा उत्पाद',hinglish:'Meri wishlist'},
+    Featured:{hi:'चुने हुए कार्ड',hinglish:'Custom cards'},
+    Wishlist:{hi:'पसंदीदा उत्पाद',hinglish:'Affiliate links'},
     Appearance:{hi:'डिज़ाइन',hinglish:'Page design'},
     Contact:{hi:'संपर्क',hinglish:'Contact'},
     'Media kit':{hi:'मीडिया किट',hinglish:'Media kit'},
   };
-  const sectionText = (name:string) => <DashboardText en={name} {...translations[name]}/>;
+  const sectionLabel = (name:string) => ({
+    Profile:'Edit profile', Featured:'Custom cards', Wishlist:'Affiliate links', Appearance:'Page design',
+  }[name] ?? name);
+  const sectionText = (name:string) => <DashboardText en={sectionLabel(name)} {...translations[name]}/>;
   const sections = [
     {name:'Profile', icon:UserRound},
     {name:'Links', icon:LayoutList},
@@ -243,10 +246,13 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
   return <DashboardLanguageContext.Provider value={language}>
     <div className="row between workspace-main">
       <nav className="row" aria-label="Creator workspace">
-        <Link className="button secondary" href="/dashboard/store"><Store size={18} aria-hidden="true"/><DashboardText en="Creator Store" hi="क्रिएटर स्टोर" hinglish="Mera store"/></Link>
-        <Link className="button secondary" href="/dashboard/sponsors"><ContactRound size={18} aria-hidden="true"/><DashboardText en="Get Sponsors" hi="प्रायोजक ढूँढें" hinglish="Sponsors dhoondo"/></Link>
-        <button type="button" className="button" aria-expanded={editing} onClick={()=>setSection(editing ? 'Dashboard' : 'Profile')}>
-          <UserRound size={18} aria-hidden="true"/><DashboardText en="Edit Profile" hi="प्रोफ़ाइल संपादित करें" hinglish="Profile edit karo"/>
+        <Link className="button secondary" href="/dashboard/store"><Store size={18} aria-hidden="true"/><DashboardText en="My store" hi="क्रिएटर स्टोर" hinglish="Mera store"/></Link>
+        <Link className="button secondary" href="/dashboard/sponsors"><ContactRound size={18} aria-hidden="true"/><DashboardText en="Find sponsors" hi="प्रायोजक ढूँढें" hinglish="Sponsors dhoondo"/></Link>
+        <button type="button" className={editing ? "button" : "button secondary"} aria-pressed={editing} onClick={()=>setSection('Profile')}>
+          <UserRound size={18} aria-hidden="true"/><DashboardText en="Edit profile" hi="प्रोफ़ाइल संपादित करें" hinglish="Profile edit karo"/>
+        </button>
+        <button type="button" className={editing ? "button secondary" : "button"} aria-pressed={!editing} onClick={()=>setSection('Dashboard')}>
+          <DashboardText en="Analytics" hi="आँकड़े" hinglish="Analytics"/>
         </button>
       </nav>
       <label className="dashboard-language"><DashboardText en="Dashboard language" hi="डैशबोर्ड की भाषा" hinglish="Dashboard ki language"/>
@@ -264,11 +270,11 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
     <div className={editing ? 'studio-editor editor-grid' : 'workspace-overview'}>
     {!editing ? <section className="workspace-analytics stack">{analytics}</section> : <>
     <nav className="workspace-nav" aria-labelledby="edit-webpage-title">
-      <h2 id="edit-webpage-title"><DashboardText en="Edit Webpage" hi="वेबपेज संपादित करें" hinglish="Webpage edit karo"/></h2>
+      <h2 id="edit-webpage-title"><DashboardText en="Edit your page" hi="वेबपेज संपादित करें" hinglish="Webpage edit karo"/></h2>
       <label className="workspace-phone-nav">
-        <DashboardText en="Editor section" hi="एडिटर का हिस्सा" hinglish="Editor section"/>
+        <DashboardText en="What do you want to edit?" hi="एडिटर का हिस्सा" hinglish="Editor section"/>
         <select value={section} onChange={event=>setSection(event.target.value)}>
-          {sections.map(({name})=><option key={name} value={name}>{language === 'en' ? name : translations[name][language]}</option>)}
+          {sections.map(({name})=><option key={name} value={name}>{language === 'en' ? sectionLabel(name) : translations[name][language]}</option>)}
         </select>
       </label>
       {sections.map(({name,icon:Icon})=><button type="button" key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>
@@ -284,20 +290,20 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
           {Object.entries(profileLanguages).map(([key,item])=><option key={key} value={key}>{item.name}</option>)}
         </select></label>
         <label><DashboardText en="Display name" hi="दिखने वाला नाम" hinglish="Page par naam"/><input value={site.name} maxLength={80} onChange={e=>setSite({...site,name:e.target.value})}/></label>
-        <label>Title under your name<input maxLength={80} placeholder="e.g. Exam prep for students" value={site.headline ?? site.category}
+        <label>Short headline<input maxLength={80} placeholder="e.g. Exam prep for students" value={site.headline ?? site.category}
           onChange={event=>setSite({...site,headline:event.target.value})}/></label>
-        <label>Biography<textarea rows={3} maxLength={500} value={site.bio} onChange={e=>setSite({...site,bio:e.target.value})}/></label>
+        <label>About you<textarea rows={3} maxLength={500} value={site.bio} onChange={e=>setSite({...site,bio:e.target.value})}/></label>
         <label>Category<select value={site.category} onChange={e=>setSite({...site,category:e.target.value as Site['category']})}>{categories.map(category=><option key={category}>{category}</option>)}</select></label>
-        <label>Profile icon<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{
+        <label>Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = '';
           void upload('icon',file);
         }}/></label>
-        {site.iconPath && <div><button type="button" onClick={()=>setSite({...site,iconPath:undefined})}>Remove profile icon</button></div>}
-        <label className="check"><input type="checkbox" checked={site.discoverable} onChange={e=>setSite({...site,discoverable:e.target.checked})}/>Include my published profile in the CreoStats sitemap</label>
+        {site.iconPath && <div><button type="button" onClick={()=>setSite({...site,iconPath:undefined})}>Remove profile photo</button></div>}
+        <label className="check"><input type="checkbox" checked={site.discoverable} onChange={e=>setSite({...site,discoverable:e.target.checked})}/>Help people find my published page in search</label>
         </>}
         {section === 'Wishlist' && <>
-          <label>Section title<input value={site.wishlistTitle ?? ''} maxLength={80} placeholder="My wishlist"
+          <label>Section title<input value={site.wishlistTitle ?? ''} maxLength={80} placeholder="Affiliate links"
             onChange={event=>setSite({...site,wishlistTitle:event.target.value})}/></label>
           <p>Paste your existing affiliate URL from Amazon India, Flipkart, Myntra, Ajio, or Nykaa.</p>
           {(site.wishlist ?? []).map(item=>{
@@ -322,9 +328,9 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
           }))}>Add recommendation</button></div>}
         </>}
         {section === 'Featured' && <>
-          <Link href="/dashboard/chai">Review chai tips and notes</Link>
-          <p>Choose Publish website to show your latest featured cards on your public page.</p>
-          <label>Featured layout
+          <Link href="/dashboard/chai">View treats and messages</Link>
+          <p>Add cards for things you want visitors to see, such as a video, a link, or a treat.</p>
+          <label>Card layout
             <select value={site.featuredLayout ?? 'carousel'} onChange={event=>setSite({...site,featuredLayout:event.target.value as Site['featuredLayout']})}>
               <option value="carousel">Single row (swipe)</option>
               <option value="stack">Single column</option>
@@ -351,7 +357,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
               setSite(current=>({...current,featuredCards:arrayMove(creatorFeaturedCards(current),index,destination)}));
               setOpenFeaturedId(card.id ?? 'legacy-' + destination);
             }
-            const kindLabel = card.kind === 'none' ? 'Featured card' : featureKinds[card.kind];
+            const kindLabel = card.kind === 'none' ? 'Custom card' : featureKinds[card.kind];
             return <div className="stack featured-controls" key={cardId}>
               <button type="button" className="link-block-toggle" aria-expanded={expanded} aria-controls={'featured-fields-' + cardId}
                 onClick={()=>setOpenFeaturedId(expanded ? null : cardId)}>
@@ -396,7 +402,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                       onChange={event=>update({titleColor:event.target.value})}/></label>
                     {card.titleColor && <button type="button" onClick={()=>update({titleColor:undefined})}>Use theme color</button>}
                   </div>
-                  <label>{card.kind === 'support' ? 'Chai title' : 'Custom title'}<input maxLength={100} placeholder={card.kind === 'support' ? featureKinds.support : undefined} value={card.title ?? ''} onChange={event=>update({title:event.target.value})}/></label>
+                  <label>{card.kind === 'support' ? 'Treat title' : 'Custom title'}<input maxLength={100} placeholder={card.kind === 'support' ? featureKinds.support : undefined} value={card.title ?? ''} onChange={event=>update({title:event.target.value})}/></label>
                   <label>Description<textarea maxLength={500} value={card.description ?? ''} onChange={event=>update({description:event.target.value})}/></label>
                   {canLink && <label>{card.kind === 'video' ? 'Video URL' : card.kind === 'affiliate' ? 'Affiliate URL' : card.kind === 'link' ? 'Destination URL' : 'Destination URL (optional)'}
                     <input type="url" placeholder="https://" maxLength={500} value={card.url ?? ''} onChange={event=>update({url:event.target.value})}/>
@@ -404,7 +410,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                   {card.kind !== 'thanks' && <label>Button text (optional)<input maxLength={40} value={card.buttonLabel ?? ''} onChange={event=>update({buttonLabel:event.target.value})}/></label>}
                   {card.kind === 'support' && <>
                     <label>UPI ID<input maxLength={120} placeholder="yourname@bank" value={card.upiId ?? ''} onChange={event=>update({upiId:event.target.value})}/></label>
-                    <label>Chai amount (₹)
+                    <label>Treat amount (₹)
                       <input type="number" min={1} max={maxChaiAmount} step={1} placeholder={String(defaultChaiAmount)}
                         value={card.chaiAmount ?? ''} onChange={event=>update({
                           chaiAmount:event.target.value === '' ? undefined : event.target.valueAsNumber,
@@ -609,7 +615,7 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
 
     </div>
     <aside className="stack editor-preview">
-      <div className="row between"><strong><DashboardText en="Draft preview" hi="ड्राफ़्ट का पूर्वावलोकन" hinglish="Draft preview"/></strong><div className="row" role="group" aria-label="Preview size">
+      <div className="row between"><strong><DashboardText en="Page preview" hi="ड्राफ़्ट का पूर्वावलोकन" hinglish="Draft preview"/></strong><div className="row" role="group" aria-label="Preview size">
         <button type="button" className="button secondary" aria-pressed={mobile} onClick={()=>setMobile(true)}>Mobile</button>
         <button type="button" className="button secondary" aria-pressed={!mobile} onClick={()=>setMobile(false)}>Desktop</button>
       </div></div>

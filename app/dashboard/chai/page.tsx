@@ -18,7 +18,7 @@ export default async function ChaiReview({searchParams}:{searchParams:Promise<{s
   const {status} = await searchParams;
   const {data,error} = await client.from('creator_chai_tips').select('id,payment_ref,fan_name,message').eq('status','pending').order('created_at');
   return <main className="shell narrow stack workspace-surface">
-    <Link href="/dashboard">Creator dashboard</Link><h1>Chai tips</h1>
+    <Link href="/dashboard">Creator dashboard</Link><h1>Treats</h1>
     <p>Check that ₹49 arrived in your UPI account and matches the reference before approving a note.</p>
     {status && <p role="status">{status === 'approved' ? 'Note published.' : status === 'rejected' ? 'Note rejected.' : 'Could not update the note.'}</p>}
     {error ? <p role="alert">Could not load pending notes.</p> : !data?.length ? <p>No pending notes.</p> : data.map(tip=><article key={tip.id} className="card stack">

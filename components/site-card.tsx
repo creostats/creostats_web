@@ -112,7 +112,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner,previewSoc
     const amount = card.chaiAmount ?? defaultChaiAmount;
     const cardKey = card.id ?? String(index);
     const target = chai ? (username ? '/' + username + '/support/chai?card=' + cardKey : '#chai') : card.url;
-    const action = card.buttonLabel || (chai ? 'Buy chai · ₹' + amount.toLocaleString('en-IN') : style.action);
+    const action = card.buttonLabel || (chai ? 'Send a treat · ₹' + amount.toLocaleString('en-IN') : style.action);
     const thumbnail = card.kind === 'video' ? youtubeThumbnail(card.url) : null;
     const image = thumbnail && <img className="featured-video-thumbnail" src={thumbnail} width={480} height={360} loading="lazy" alt=""/>;
     const button = chai ? <><Coffee size={17} aria-hidden="true"/>{action}</> : action;
@@ -203,7 +203,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner,previewSoc
       {renderIcons(socialLinks,true)}
     </section>}
     {!!site.wishlist?.length && <section className="profile-wishlist stack">
-      <h3>{site.wishlistTitle?.trim() || 'My wishlist'}</h3>
+      <h3>{site.wishlistTitle?.trim() || 'Affiliate links'}</h3>
       <ul>
         {site.wishlist.map(item=>{
           const retailer = wishlistRetailer(item.url);

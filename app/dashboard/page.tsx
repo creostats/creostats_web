@@ -47,22 +47,17 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{st
   const links = (published?.blocks ?? []).filter(block=>block.kind === 'link' && !block.hidden)
     .sort((a,b)=>(countBySlug.get(linkSlug(b)) ?? 0) - (countBySlug.get(linkSlug(a)) ?? 0));
   return <main className="shell stack studio-dashboard">
-    <div className="row between"><div><p className="eyebrow">Creator workspace</p><h1>My website</h1></div><div className="row"><form action={signOut}><button className="button secondary">Sign out</button></form></div></div>
-    {published && <section className="card row between" aria-labelledby="published-website">
-      <div>
-        <h2 id="published-website">Your public website</h2>
-        <Link className="preserve" href={websiteUrl}>{websiteUrl}</Link>
+    <header className="card row between studio-dashboard-bar">
+      <div className="studio-dashboard-title">
+        <h1>My website</h1>
+        {published && <Link href={websiteUrl}>{websiteUrl}</Link>}
       </div>
-      <ShareProfile name={published.name} path={websiteUrl} label="Share website" showCopy/>
-    </section>}
-    {!pro.data && !pro.error && <section className="card row between workspace-pro" aria-labelledby="workspace-pro-title">
-      <div className="stack">
-        <h2 id="workspace-pro-title">CreoStats Pro</h2>
-        <p>Make your website and store your own with premium fonts, profile animations, custom header media, and product artwork.</p>
+      <div className="row studio-dashboard-actions">
+        {published && <ShareProfile name={published.name} path={websiteUrl} label="Share" showCopy/>}
+        {!pro.error && <Link className="button secondary" href="/dashboard/pro">{pro.data ? 'Manage Pro' : 'View Pro plans'}</Link>}
+        <form action={signOut}><button className="button secondary">Sign out</button></form>
       </div>
-      <Link className="button secondary" href="/dashboard/pro">View Pro plans</Link>
-    </section>}
-    {pro.data && <div><Link href="/dashboard/pro">Manage Pro membership</Link></div>}
+    </header>
     <Editor initial={site} initialSection={params.section === 'contact' ? 'Contact' : undefined} hasPro={Boolean(pro.data)} mediaKitPath={hasMediaKit(site) ? '/'+row.username+'/media-kit' : undefined} mediaKitToken={mediaKitShare.data?.token} analytics={<>
       <section className="stack" aria-labelledby="dashboard-orders">
         <div className="row between">

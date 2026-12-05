@@ -1418,3 +1418,9 @@ body:has(> .public-creator-page > .creator-card) > .footer > .creator-footer-lin
   text-align: left;
 }
 
+
+.studio-dashboard-bar { padding:.75rem 1rem; flex-wrap:wrap; gap:.65rem 1rem; }
+.studio-dashboard-title { min-width:0; overflow-wrap:anywhere; }
+.studio-dashboard-title h1 { font-size:clamp(1.35rem, 3vw, 1.75rem); margin:0; }
+.studio-dashboard-title a { font-size:.875rem; }
+.studio-dashboard-actions { flex-wrap:wrap; gap:.4rem; }

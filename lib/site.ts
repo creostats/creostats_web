@@ -161,7 +161,7 @@ export const defaultChaiAmount = 49;
 export const maxChaiAmount = 100000;
 
 export const featureKinds = {
-  connect:'Connect with me', video:'Featured video', support:'Buy me a chai',
+  connect:'Connect with me', video:'Featured video', support:'Buy me a treat',
   shoutout:'Shoutout', promotion:'Promotion', thanks:'Thank-you note', link:'Featured link', custom:'Custom card', affiliate:'Affiliate link',
 } as const;
 export const featureTones = ['signature','berry','ocean','gold','forest'] as const;

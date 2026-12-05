@@ -22,11 +22,11 @@ export async function saveSite(payload: unknown, publish: boolean) {
     if (featuredIssue) {
       const cardNumber = featuredIssue.path[1];
       const field = featuredIssue.path.at(-1);
-      const label = typeof cardNumber === 'number' ? 'Featured card ' + (cardNumber + 1) : 'Your featured section';
+      const label = typeof cardNumber === 'number' ? 'Custom card ' + (cardNumber + 1) : 'Your custom cards';
       if (field === 'upiId') return {error:label + ' needs a valid UPI ID, such as yourname@bank.'};
-      if (field === 'chaiAmount') return {error:label + ' needs a whole-rupee chai amount from ₹1 to ₹1,00,000.'};
+      if (field === 'chaiAmount') return {error:label + ' needs a whole-rupee treat amount from ₹1 to ₹1,00,000.'};
       if (field === 'upiPayee') return {error:label + ' needs a UPI payee name of up to 80 characters.'};
-      return {error:label + ' is incomplete or invalid. Chai cards need both a UPI ID and a payee name.'};
+      return {error:label + ' is incomplete or invalid. Treat cards need both a UPI ID and a payee name.'};
     }
     return {error:'Check your profile, links, and wishlist. Each recommendation needs a product name and a supported retailer URL.'};
   }
