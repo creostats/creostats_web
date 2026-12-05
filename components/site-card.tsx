@@ -120,7 +120,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner,previewSoc
     const thumbnail = card.kind === 'video' ? youtubeThumbnail(card.url) : null;
     const image = thumbnail && <img className="featured-video-thumbnail" src={thumbnail} width={480} height={360} loading="lazy" alt=""/>;
     const button = chai && Icon ? <><Icon size={17} aria-hidden="true"/>{action}</> : action;
-    return [<li className={chai ? 'featured-tile featured-chai' : 'featured-tile'} key={card.id ?? index} data-size={card.size ?? 'large'} data-tone={card.tone ?? style.tone} data-align={card.align ?? 'left'} data-surface={card.surface ?? 'soft'}>
+    return [<li className={chai ? 'featured-tile featured-chai' : 'featured-tile'} key={card.id ?? index} data-size={card.size ?? 'large'} data-no-icon={!Icon && !image || undefined} data-tone={card.tone ?? style.tone} data-align={card.align ?? 'left'} data-surface={card.surface ?? 'soft'}>
       {chai && <img className="featured-chai-photo" src="/profile-art/chai.webp" alt=""/>}
       {image
         ? username && target

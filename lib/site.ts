@@ -175,7 +175,7 @@ export const meetingBookingUrl = urlSchema.refine(value=>{
       || (url.hostname === 'calendar.google.com' && url.pathname.startsWith('/calendar/appointments/')));
   }, 'Use a Google Calendar booking link.');
 export const proCardFinishes = {
-  gradient:'Gradient glow', glass:'Frosted glass', dotted:'Fine dots', metallic:'Metallic sheen',
+  gradient:'Gradient glow', glass:'Frosted glass', dotted:'Fine dots', metallic:'Metallic sheen', sunsetPhoto:'Sunset photo', canopyPhoto:'Forest photo',
 } as const;
 
 export function isProCardFinish(finish:FeaturedCard['surface']) {
@@ -196,7 +196,7 @@ const featureSchema = z.object({
   icon:z.enum(Object.keys(featureIcons) as [keyof typeof featureIcons, ...Array<keyof typeof featureIcons>]).optional(),
   buttonLabel:z.string().trim().max(40).optional(),
   align:z.enum(['left','center']).optional(),
-  surface:z.enum(['soft','outline','plain','gradient','glass','dotted','metallic']).optional(),
+  surface:z.enum(['soft','outline','plain','gradient','glass','dotted','metallic','sunsetPhoto','canopyPhoto']).optional(),
   titleColor:hexColor,
 }).refine(card=>{
   if (card.kind === 'meeting') return meetingBookingUrl.safeParse(card.url).success;

@@ -388,8 +388,8 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                     <label>Card size<select value={card.size ?? 'large'} onChange={event=>update({size:event.target.value as FeaturedCard['size']})}>
                       <option value="small">Small</option><option value="large">Large</option>
                     </select></label>
-                    <label>Card style<select value={card.tone ?? ''} onChange={event=>update({tone:(event.target.value || undefined) as FeaturedCard['tone']})}>
-                      <option value="">By card type</option>
+                    <label>Card color<select value={card.tone ?? ''} onChange={event=>update({tone:(event.target.value || undefined) as FeaturedCard['tone']})}>
+                      <option value="">Default color</option>
                       {featureTones.map(tone=><option key={tone} value={tone}>{tone}</option>)}
                     </select></label>
                   </div>
@@ -410,11 +410,25 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                       }
                     }}>
                       <option value="soft">Soft fill</option><option value="outline">Outline</option><option value="plain">Plain</option>
-                      {Object.entries(proCardFinishes).map(([value,label])=><option key={value} value={value}>
+                      {Object.entries(proCardFinishes).filter(([value])=>value === card.surface || value === 'sunsetPhoto' || value === 'canopyPhoto').map(([value,label])=><option key={value} value={value}>
                         {label} · {hasPro ? 'Pro' : 'Pro preview'}
                       </option>)}
                     </select></label>
                   </div>
+                  <fieldset className="stack">
+                    <legend>Photo finishes · Pro</legend>
+                    <div className="header-preset-grid">
+                      {(['sunsetPhoto','canopyPhoto'] as const).map((surface,index)=><button type="button" className="button secondary" key={surface}
+                        aria-pressed={(finishPreview?.cardId === cardId ? finishPreview.surface : card.surface) === surface}
+                        onClick={()=>{
+                          if (hasPro) update({surface});
+                          else setFinishPreview({cardId,surface});
+                        }}>
+                        <img src={index === 0 ? headerPresets.sunset.src : headerPresets.botanical.src} width={128} height={56} alt=""/>
+                        {proCardFinishes[surface]}{!hasPro && ' · Preview'}
+                      </button>)}
+                    </div>
+                  </fieldset>
                   <div className="row profile-colors">
                     <label>Card title color<input type="color" value={card.titleColor ?? site.colors?.foreground ?? themes[site.theme][1]}
                       onChange={event=>update({titleColor:event.target.value})}/></label>

@@ -1463,3 +1463,16 @@ body:has(> .public-creator-page > .creator-card) > .footer > .creator-footer-lin
 .studio-pro-art-avatar { width:42px; height:42px; position:relative; margin:-21px auto .5rem; border:3px solid white; border-radius:50%; background:#b9a9f8; }
 .studio-pro-art-line { width:42%; height:8px; margin:.4rem auto .8rem; border-radius:5px; background:#dfd4f4; }
 .studio-pro-art-card { height:33px; border-radius:10px; background:radial-gradient(circle,#9c7aea66 1px,transparent 1.5px) 0 0 / 8px 8px, #f0e9ff; }
+
+.creator-card .featured-tile[data-no-icon="true"]:not(.featured-chai) > h3 { grid-column:1 / -1; }
+
+.creator-card .featured-tile[data-surface="sunsetPhoto"] {
+  --card-finish-photo:url('/headers/indigo-sunset.webp');
+}
+.creator-card .featured-tile[data-surface="canopyPhoto"] {
+  --card-finish-photo:url('/headers/forest-canopy.webp');
+}
+.creator-card .featured-tile:is([data-surface="sunsetPhoto"], [data-surface="canopyPhoto"]) {
+  background:linear-gradient(110deg,#fff 6%,#fffffff0 45%,#ffffff35 115%), var(--card-finish-photo) center / cover;
+  color:#131c32;
+}
