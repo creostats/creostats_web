@@ -25,6 +25,15 @@ export function CreatorPreview() {
   });
 
   return <main className="shell narrow stack public-creator-page">
-    {site.success ? <SiteCard site={site.data}/> : <p>{hash === null ? 'Loading preview…' : 'This preview link is incomplete.'}</p>}
+    {site.success ? <SiteCard site={site.data} store={<>
+      <section className="profile-offer stack">
+        <h3>Thank you for stopping by!</h3>
+        <p>I appreciate you taking the time to visit my page.</p>
+      </section>
+      <section className="profile-contact stack">
+        <h3>Work with me</h3>
+        <p>Brand partnerships and collaborations. Contact details can be added when this page is published.</p>
+      </section>
+    </>}/> : <p>{hash === null ? 'Loading preview…' : 'This preview link is incomplete.'}</p>}
   </main>;
 }
