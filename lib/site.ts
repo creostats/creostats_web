@@ -14,6 +14,9 @@ export const themes = {
   dusk: ['#261631','#fbe7ff','#e5a3fa'],
   mint: ['#d7f7ee','#123c34','#237558'],
   slate: ['#e5eaf2','#1e293b','#415a80'],
+  'silver-trail': ['#dce7eb','#18252c','#315d72'],
+  'apricot-glow': ['#ffe1d4','#3c292e','#943e59'],
+  'sage-cloud': ['#dfece3','#203529','#365f49'],
 } as const;
 export const themeLayouts = {
   studio: 'header-icons',
@@ -28,6 +31,9 @@ export const themeLayouts = {
   dusk: 'header-icons',
   mint: 'link-footer',
   slate: 'link-footer',
+  'silver-trail': 'social-buttons',
+  'apricot-glow': 'social-buttons',
+  'sage-cloud': 'social-buttons',
 } as const satisfies Record<keyof typeof themes, 'header-icons' | 'link-footer' | 'social-buttons'>;
 
 export const profileFonts = {
@@ -98,6 +104,9 @@ export type ProfileTypography = z.infer<typeof typographySchema>;
 type ThemeTypeface = Pick<Required<ProfileTypography>, 'headingFont' | 'bodyFont' | 'nameSize'>;
 const themeTypefaces: Record<keyof typeof themes, ThemeTypeface> = {
   studio: {headingFont:'manrope',bodyFont:'inter',nameSize:30},
+  'silver-trail': {headingFont:'manrope',bodyFont:'inter',nameSize:30},
+  'apricot-glow': {headingFont:'manrope',bodyFont:'inter',nameSize:30},
+  'sage-cloud': {headingFont:'manrope',bodyFont:'inter',nameSize:30},
   'violet-horizon': {headingFont:'space-grotesk',bodyFont:'dm-sans',nameSize:32},
   lilac: {headingFont:'manrope',bodyFont:'dm-sans',nameSize:30},
   ink: {headingFont:'space-grotesk',bodyFont:'inter',nameSize:32},
@@ -196,6 +205,12 @@ export const linkIcons = {
   instagram: 'Instagram',
   whatsapp: 'WhatsApp',
   telegram: 'Telegram',
+  snapchat: 'Snapchat',
+  threads: 'Threads',
+  twitch: 'Twitch',
+  pinterest: 'Pinterest',
+  reddit: 'Reddit',
+  discord: 'Discord',
   facebook: 'Facebook',
   tiktok: 'TikTok',
   x: 'X',

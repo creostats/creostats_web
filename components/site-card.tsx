@@ -1,10 +1,10 @@
-import { YouTubeAppLink } from './youtube-app-link';
+import { SocialAppLink } from './social-app-link';
 import type { CSSProperties } from 'react';
 import { FeaturedCards } from './featured-cards';
 import { ShareProfile } from './share-profile';
 import { youtubeThumbnail } from '@/lib/youtube-thumbnail';
 import { Globe, Mail, ShoppingBag, Play, Coffee, Megaphone, Sparkles, Gift, Star, Link2 } from 'lucide-react';
-import { siDribbble, siFacebook, siGithub, siGoogleplay, siInstagram, siTelegram, siTiktok, siWhatsapp, siX, siYoutube, siYoutubeshorts } from 'simple-icons';
+import { siDiscord, siPinterest, siReddit, siSnapchat, siThreads, siTwitch, siDribbble, siFacebook, siGithub, siGoogleplay, siInstagram, siTelegram, siTiktok, siWhatsapp, siX, siYoutube, siYoutubeshorts } from 'simple-icons';
 import { ProfileMascot } from './profile-mascot';
 import { creatorFeaturedCards, defaultChaiAmount, featureKinds, whatsappNumber, linkIcons, linkSlug, headerPresets, profileHeaderLayout, profileMascotsEnabled, profileAnimationStyle, profileFontStack, profileFonts, resolveProfileTypography, themeLayouts, themes, wishlistRetailer, urlSchema, type Block, type Site } from '@/lib/site';
 
@@ -15,6 +15,12 @@ const brandIcons = {
   instagram: siInstagram,
   whatsapp: siWhatsapp,
   telegram: siTelegram,
+  snapchat: siSnapchat,
+  threads: siThreads,
+  twitch: siTwitch,
+  pinterest: siPinterest,
+  reddit: siReddit,
+  discord: siDiscord,
   github: siGithub,
   dribbble: siDribbble,
   facebook: siFacebook,
@@ -42,8 +48,10 @@ function isIconLink(block:Block) {
 export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Site;username?:string;store?:React.ReactNode;avatarSrc?:string;previewBanner?:string}) {
   const mascot = profileMascotsEnabled ? site.mascot : undefined;
   const visible = site.blocks.filter(block=>!block.hidden);
-  const socialLinks = visible.filter(isIconLink);
   const layout = themeLayouts[site.theme];
+  const grouped = ['silver-trail','apricot-glow','sage-cloud'].includes(site.theme);
+  const isSocialLink = (block:Block) => isIconLink(block) && (!grouped || block.icon !== 'website');
+  const socialLinks = visible.filter(isSocialLink);
   const typography = resolveProfileTypography(site);
   const [background,foreground,accent] = themes[site.theme];
   const mediaRoot = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -71,7 +79,7 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
           {count !== undefined && <span className="social-count">{countFormat.format(count)}</span>}
         </>;
         return <li key={block.id}>{username
-          ? <YouTubeAppLink destination={block.content} className="social-link" aria-label={label} href={`/${username}/${linkSlug(block)}`}>{content}</YouTubeAppLink>
+          ? <SocialAppLink destination={block.content} className="social-link" aria-label={label} href={`/${username}/${linkSlug(block)}`}>{content}</SocialAppLink>
           : <span className="social-link"><span className="sr-only">{label}</span>{content}</span>}
         </li>;
       })}
@@ -109,18 +117,25 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
       {chai && <img className="featured-chai-photo" src="/profile-art/chai.webp" alt=""/>}
       {image
         ? username && target
-          ? <YouTubeAppLink destination={target} className="featured-video-preview" href={target} rel="noopener noreferrer" aria-label={`Watch ${card.title || 'featured video'}`}>{image}</YouTubeAppLink>
+          ? <SocialAppLink destination={target} className="featured-video-preview" href={target} rel="noopener noreferrer" aria-label={`Watch ${card.title || 'featured video'}`}>{image}</SocialAppLink>
           : image
         : !chai && <span className="featured-tile-icon"><Icon size={19} aria-hidden="true"/></span>}
       <h3 style={{color:card.titleColor}}>{card.title || featureKinds[card.kind]}</h3>
       {card.kind === 'affiliate' && <small>Affiliate link · I may earn a commission.</small>}
       {card.description && <p className="preserve">{card.description}</p>}
       {target && action && (username
-        ? <YouTubeAppLink destination={target} className="featured-tile-action" href={target} rel={card.kind === 'affiliate' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>{button}</YouTubeAppLink>
+        ? <SocialAppLink destination={target} className="featured-tile-action" href={target} rel={card.kind === 'affiliate' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>{button}</SocialAppLink>
         : <span className="featured-tile-action">{button}</span>)}
     </li>];
   });
-  return <article className="creator-card stack" lang={site.language ?? 'en'} data-theme={site.theme} data-profile-animation={profileAnimationStyle(site) || undefined} data-has-mascot={mascot ? true : undefined} data-layout={layout} data-header-layout={headerLayout} style={{'--profile-bg':site.colors?.background ?? background,'--profile-fg':site.colors?.foreground ?? foreground,'--profile-accent':site.colors?.accent ?? accent,'--profile-heading-font':profileFontStack(profileFonts[typography.headingFont].family,site.language),
+  function renderProfileLink(block:Block) {
+    const label = <>{block.icon && <LinkIcon icon={block.icon}/>}<span>{block.title}</span></>;
+    return username
+      ? <SocialAppLink destination={block.content} className="profile-link" href={`/${username}/${linkSlug(block)}`} key={block.id}>{label}</SocialAppLink>
+      : <span className="profile-link" key={block.id}>{label}</span>;
+  }
+
+  return <article className="creator-card stack" lang={site.language ?? 'en'} data-theme={site.theme} data-grouped-links={grouped || undefined} data-profile-animation={profileAnimationStyle(site) || undefined} data-has-mascot={mascot ? true : undefined} data-layout={layout} data-header-layout={headerLayout} style={{'--profile-bg':site.colors?.background ?? background,'--profile-fg':site.colors?.foreground ?? foreground,'--profile-accent':site.colors?.accent ?? accent,'--profile-heading-font':profileFontStack(profileFonts[typography.headingFont].family,site.language),
     '--profile-name-size':typography.nameSize / 16 + 'rem',
     '--profile-subtitle-size':typography.subtitleSize / 16 + 'rem',
     '--profile-body-size':typography.bodySize / 16 + 'rem',
@@ -145,17 +160,12 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
       </div>
     </header>
     {mascot && <ProfileMascot animal={mascot} key={mascot}/>}
-    {visible.filter(block=>block.kind==='link' && !isIconLink(block)).map(block => {
-
-      const label = <>{block.icon && <LinkIcon icon={block.icon}/>}<span>{block.title}</span></>;
-      return username
-        ? <YouTubeAppLink destination={block.content} className="profile-link" href={`/${username}/${linkSlug(block)}`} key={block.id}>{label}</YouTubeAppLink>
-        : <span className="profile-link" key={block.id}>{label}</span>;
-    })}
-        {!linksInHeader && renderIcons(socialLinks,layout === 'social-buttons')}
+    {!grouped && visible.filter(block=>block.kind==='link' && !isSocialLink(block)).map(renderProfileLink)}
+    {!grouped && !linksInHeader && renderIcons(socialLinks,layout === 'social-buttons')}
     {!!featured.length && <FeaturedCards layout={site.featuredLayout ?? 'carousel'} count={featured.length}>{featured}</FeaturedCards>}
     {banner && <img className="profile-banner" src={banner} alt=""/>}
-    {visible.filter(block=>block.kind!=='link').map(block=>{
+    {visible.filter(block=>block.kind !== 'link' || (grouped && !isSocialLink(block))).map(block=>{
+      if (block.kind === 'link') return renderProfileLink(block);
       if (block.kind === 'heading') return <h3 className="profile-content-heading" key={block.id} style={{
         textAlign:block.headingAlign ?? 'center',
         fontSize:((block.headingSize ?? 20)/16)+'rem',
@@ -173,6 +183,10 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
           : <span className="profile-link">{label}</span>}
       </section>;
     })}
+    {grouped && socialLinks.length > 0 && <section className="profile-social-group stack">
+      <h3 className="profile-content-heading">Socials</h3>
+      {renderIcons(socialLinks,true)}
+    </section>}
     {!!site.wishlist?.length && <section className="profile-wishlist stack">
       <h3>My wishlist</h3>
       <p>Some links are affiliate links. I may earn a commission.</p>
