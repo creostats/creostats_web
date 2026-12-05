@@ -16,6 +16,11 @@ export function CreatorPreview() {
   const hash = useSyncExternalStore(subscribe,()=>window.location.hash,()=>null);
   const fields = new URLSearchParams(hash?.slice(1));
   const contact = z.email().max(160).safeParse(fields.get('contact')).data;
+  const handle = fields.get('instagram') ?? '';
+  const instagram = /^[A-Za-z0-9._]{1,30}$/.test(handle) && handle !== '.' && handle !== '..'
+    ? 'https://www.instagram.com/'+handle+'/' : undefined;
+  const count = fields.get('followers') ?? '';
+  const followers = /^\d{1,10}$/.test(count) && Number(count) <= 1000000000 ? Number(count) : undefined;
   const site = siteSchema.safeParse({
     name:fields.get('name'),
     bio:fields.get('bio') ?? '',
@@ -25,13 +30,21 @@ export function CreatorPreview() {
     headerLayout:exampleCreator.headerLayout,
     headerPreset:exampleCreator.headerPreset,
     discoverable:false,
-    blocks:[],
+    blocks:instagram ? [{
+      id:'95d28550-3c4c-44cf-8790-fd33eba58713',
+      kind:'link',
+      icon:'instagram',
+      title:'Instagram',
+      content:instagram,
+      hidden:false,
+      audienceCount:followers,
+    }] : [],
     contact:'',
     kit:'',
   });
 
   return <main className="shell narrow stack public-creator-page">
-    {site.success ? <SiteCard site={site.data} store={<>
+    {site.success ? <SiteCard site={site.data} previewSocialLinks store={<>
       <section className="profile-offer creator-preview-thanks stack">
         <h3>Thank you for stopping by!</h3>
         <p>I appreciate you taking the time to visit my page.</p>

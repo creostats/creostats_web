@@ -45,7 +45,7 @@ function isIconLink(block:Block) {
   return block.kind === 'link' && block.icon && !['email','shop'].includes(block.icon);
 }
 
-export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Site;username?:string;store?:React.ReactNode;avatarSrc?:string;previewBanner?:string}) {
+export function SiteCard({site,username,store,avatarSrc,previewBanner,previewSocialLinks}:{site:Site;username?:string;store?:React.ReactNode;avatarSrc?:string;previewBanner?:string;previewSocialLinks?:boolean}) {
   const mascot = profileMascotsEnabled ? site.mascot : undefined;
   const visible = site.blocks.filter(block=>!block.hidden);
   const layout = themeLayouts[site.theme];
@@ -80,7 +80,9 @@ export function SiteCard({site,username,store,avatarSrc,previewBanner}:{site:Sit
         </>;
         return <li key={block.id}>{username
           ? <SocialAppLink destination={block.content} className="social-link" aria-label={label} href={`/${username}/${linkSlug(block)}`}>{content}</SocialAppLink>
-          : <span className="social-link"><span className="sr-only">{label}</span>{content}</span>}
+          : previewSocialLinks && urlSchema.safeParse(block.content).success
+            ? <SocialAppLink destination={block.content} className="social-link" aria-label={label} href={block.content}>{content}</SocialAppLink>
+            : <span className="social-link"><span className="sr-only">{label}</span>{content}</span>}
         </li>;
       })}
     </ul> : null;
