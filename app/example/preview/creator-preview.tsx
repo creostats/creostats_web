@@ -12,9 +12,9 @@ function subscribe(onChange:()=>void) {
   return ()=>window.removeEventListener('hashchange',onChange);
 }
 
-export function CreatorPreview() {
+export function CreatorPreview({profile}:{profile?:Record<string,string>}) {
   const hash = useSyncExternalStore(subscribe,()=>window.location.hash,()=>null);
-  const fields = new URLSearchParams(hash?.slice(1));
+  const fields = new URLSearchParams(profile ?? hash?.slice(1));
   const contact = z.email().max(160).safeParse(fields.get('contact')).data;
   const handle = fields.get('instagram') ?? '';
   const instagram = /^[A-Za-z0-9._]{1,30}$/.test(handle) && handle !== '.' && handle !== '..'

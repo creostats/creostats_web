@@ -5,21 +5,27 @@ import { rupeeAmount } from '@/lib/store';
 import { notFound } from 'next/navigation';
 import { SiteCard } from '@/components/site-card';
 import { loadSite } from '@/lib/public-site';
-import { db } from '@/lib/supabase';
+import { CreatorPreview } from '@/app/example/preview/creator-preview';
+import { configured, db } from '@/lib/supabase';
 type Props = {params:Promise<{username:string}>};
 
 export async function generateMetadata({params}:Props):Promise<Metadata> {
   const {username} = await params;
   const site = await loadSite(username);
-  if (!site) return {};
+  if (!site) return {robots:{index:false,follow:false}};
   const canonical = '/'+username;
   return {title:site.name,description:site.bio || undefined,alternates:{canonical},openGraph:{title:site.name,description:site.bio,url:canonical}};
 }
 export default async function PublicWebsite({params}:Props) {
   const {username} = await params;
   const site = await loadSite(username);
-  if (!site) notFound();
+  if (!configured) notFound();
   const client = await db();
+  if (!site) {
+    const {data:profile} = await client.rpc('read_named_creator_preview',{handle:username});
+    if (!profile) notFound();
+    return <CreatorPreview profile={profile}/>;
+  }
   const [notes,products] = await Promise.all([
     client.rpc('public_chai_notes',{handle:username}),
     client.from('external_products').select('slug,name,checkout_mode,price_paise,cover_path,icon_path')
