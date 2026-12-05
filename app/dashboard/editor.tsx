@@ -10,7 +10,7 @@ import { LinkIcon, SiteCard } from '@/components/site-card';
 import { MediaKitDocument } from '@/components/media-kit-document';
 import { defaultChaiAmount, maxChaiAmount } from '@/lib/site';
 import { ShareProfile } from '@/components/share-profile';
-import { categories, creatorFeaturedCards, featureKinds, featureIcons, featureTones, isProCardFinish, proCardFinishes, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
+import { categories, creatorFeaturedCards, featureKinds, cardFinishPatterns, featureIcons, featureTones, isProCardFinish, proCardFinishes, linkIcons, type FeaturedCard, wishlistRetailer, type WishlistItem, headerPresets, profileHeaderLayout, profileColorKeys, profileFonts, profileLanguages, profileMascotsEnabled, profileAnimations, profileAnimationStyle, type ProfileAnimation, proFontKeys, resolveProfileTypography, themeLayouts, type ProfileTypography, themes, type Site, type Block } from '@/lib/site';
 import { lookupYouTubeSubscribers, resolveAffiliateImage, saveSite, setMediaKitShare, uploadCreatorImage } from './actions';
 import { useRouter } from 'next/navigation';
 import { MediaKitFields } from './media-kit-fields';
@@ -393,6 +393,11 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                       {featureTones.map(tone=><option key={tone} value={tone}>{tone}</option>)}
                     </select></label>
                   </div>
+                  <div className="row profile-colors">
+                    <label>Custom card color<input type="color" value={card.cardColor ?? '#ffffff'}
+                      onChange={event=>update({cardColor:event.target.value})}/></label>
+                    {card.cardColor && <button type="button" onClick={()=>update({cardColor:undefined})}>Reset color</button>}
+                  </div>
                   <label>Card icon<select value={card.icon ?? 'auto'} onChange={event=>update({icon:event.target.value as FeaturedCard['icon']})}>
                     {Object.entries(featureIcons).map(([value,label])=><option key={value} value={value}>{label}</option>)}
                   </select></label>
@@ -410,21 +415,26 @@ export function Editor({initial,hasPro,analytics,mediaKitPath,mediaKitToken,init
                       }
                     }}>
                       <option value="soft">Soft fill</option><option value="outline">Outline</option><option value="plain">Plain</option>
-                      {Object.entries(proCardFinishes).filter(([value])=>value === card.surface || value === 'sunsetPhoto' || value === 'canopyPhoto').map(([value,label])=><option key={value} value={value}>
+                      {Object.entries(proCardFinishes).filter(([value])=>value === card.surface || Object.hasOwn(cardFinishPatterns,value)).map(([value,label])=><option key={value} value={value}>
                         {label} · {hasPro ? 'Pro' : 'Pro preview'}
                       </option>)}
                     </select></label>
                   </div>
                   <fieldset className="stack">
-                    <legend>Photo finishes · Pro</legend>
+                    <legend>Generated patterns · Pro</legend>
+                    <div className="row profile-colors">
+                      <label>Pattern color<input type="color" value={card.patternColor ?? '#7651a8'}
+                        onChange={event=>update({patternColor:event.target.value})}/></label>
+                      {card.patternColor && <button type="button" onClick={()=>update({patternColor:undefined})}>Reset pattern color</button>}
+                    </div>
                     <div className="header-preset-grid">
-                      {(['sunsetPhoto','canopyPhoto'] as const).map((surface,index)=><button type="button" className="button secondary" key={surface}
+                      {(Object.keys(cardFinishPatterns) as (keyof typeof cardFinishPatterns)[]).map(surface=><button type="button" className="button secondary" key={surface}
                         aria-pressed={(finishPreview?.cardId === cardId ? finishPreview.surface : card.surface) === surface}
                         onClick={()=>{
                           if (hasPro) update({surface});
                           else setFinishPreview({cardId,surface});
                         }}>
-                        <img src={index === 0 ? headerPresets.sunset.src : headerPresets.botanical.src} width={128} height={56} alt=""/>
+                        <span className="header-preset-swatch card-finish-swatch" data-surface={surface} aria-hidden="true" style={{'--custom-pattern-color':card.patternColor,'--custom-card-color':card.cardColor} as React.CSSProperties}/>
                         {proCardFinishes[surface]}{!hasPro && ' · Preview'}
                       </button>)}
                     </div>

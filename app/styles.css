@@ -1466,13 +1466,30 @@ body:has(> .public-creator-page > .creator-card) > .footer > .creator-footer-lin
 
 .creator-card .featured-tile[data-no-icon="true"]:not(.featured-chai) > h3 { grid-column:1 / -1; }
 
-.creator-card .featured-tile[data-surface="sunsetPhoto"] {
-  --card-finish-photo:url('/headers/indigo-sunset.webp');
-}
-.creator-card .featured-tile[data-surface="canopyPhoto"] {
-  --card-finish-photo:url('/headers/forest-canopy.webp');
-}
-.creator-card .featured-tile:is([data-surface="sunsetPhoto"], [data-surface="canopyPhoto"]) {
-  background:linear-gradient(110deg,#fff 6%,#fffffff0 45%,#ffffff35 115%), var(--card-finish-photo) center / cover;
+.creator-card .featured-tile[data-custom-card-color="true"] {
+  background:color-mix(in srgb,var(--custom-card-color) 24%,white);
   color:#131c32;
+  border-color:var(--custom-card-color);
+}
+
+.card-finish-swatch { --tile-accent:#7651a8; --tile-wash:#efdfff; }
+:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="dotted"]) {
+  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
+  background:radial-gradient(circle,var(--finish-ink) 1px,transparent 1.4px) 0 0 / 9px 9px, color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+}
+:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="grid"],[data-surface="canopyPhoto"]) {
+  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
+  background:linear-gradient(var(--finish-ink) 1px,transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg,var(--finish-ink) 1px,transparent 1px) 0 0 / 14px 14px, color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+}
+:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="waves"],[data-surface="sunsetPhoto"]) {
+  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
+  background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 9px,var(--finish-ink) 10px 11px,transparent 12px 18px), color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+}
+:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="diagonal"],[data-surface="notebookPhoto"]) {
+  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
+  background:repeating-linear-gradient(130deg,transparent 0 8px,var(--finish-ink) 8px 9px), color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
+}
+:is(.creator-card .featured-tile,.card-finish-swatch):is([data-surface="confetti"],[data-surface="teaPhoto"]) {
+  --finish-ink:color-mix(in srgb,var(--custom-pattern-color,var(--tile-accent)) 45%,transparent);
+  background:radial-gradient(circle at 4px 5px,var(--finish-ink) 1px,transparent 2px) 0 0 / 15px 13px, radial-gradient(circle at 9px 10px,var(--finish-ink) 1px,transparent 2px) 0 0 / 19px 17px, color-mix(in srgb,var(--custom-card-color,var(--tile-wash)) 27%,white);
 }

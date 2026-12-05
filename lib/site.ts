@@ -174,8 +174,14 @@ export const meetingBookingUrl = urlSchema.refine(value=>{
     return !url.port && (url.hostname === 'calendar.app.google'
       || (url.hostname === 'calendar.google.com' && url.pathname.startsWith('/calendar/appointments/')));
   }, 'Use a Google Calendar booking link.');
+export const cardFinishPatterns = {
+  dotted:'Fine dots', grid:'Soft grid', waves:'Ripple waves', diagonal:'Diagonal lines', confetti:'Confetti',
+} as const;
+
 export const proCardFinishes = {
-  gradient:'Gradient glow', glass:'Frosted glass', dotted:'Fine dots', metallic:'Metallic sheen', sunsetPhoto:'Sunset photo', canopyPhoto:'Forest photo',
+  gradient:'Gradient glow', glass:'Frosted glass', metallic:'Metallic sheen',
+  sunsetPhoto:'Ripple waves', canopyPhoto:'Soft grid', notebookPhoto:'Diagonal lines', teaPhoto:'Confetti',
+  ...cardFinishPatterns,
 } as const;
 
 export function isProCardFinish(finish:FeaturedCard['surface']) {
@@ -196,8 +202,10 @@ const featureSchema = z.object({
   icon:z.enum(Object.keys(featureIcons) as [keyof typeof featureIcons, ...Array<keyof typeof featureIcons>]).optional(),
   buttonLabel:z.string().trim().max(40).optional(),
   align:z.enum(['left','center']).optional(),
-  surface:z.enum(['soft','outline','plain','gradient','glass','dotted','metallic','sunsetPhoto','canopyPhoto']).optional(),
+  surface:z.enum(['soft','outline','plain','gradient','glass','dotted','metallic','sunsetPhoto','canopyPhoto','notebookPhoto','teaPhoto','grid','waves','diagonal','confetti']).optional(),
   titleColor:hexColor,
+  cardColor:hexColor,
+  patternColor:hexColor,
 }).refine(card=>{
   if (card.kind === 'meeting') return meetingBookingUrl.safeParse(card.url).success;
   if (card.kind === 'support') return Boolean(card.upiId && card.upiPayee);
