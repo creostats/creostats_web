@@ -8,6 +8,7 @@ import { checkoutDetails, isWhatsAppProduct, parseRupees, whatsappNumber, readWh
 export async function saveProduct(form:FormData) {
   const {client,user} = await requireCreatorSession();
   const data = productFields.safeParse({product_type:form.get('product_type'),name:form.get('name'),description:form.get('description'),published:form.get('published')==='on'});
+  if (form.get('accept_store_policy') !== 'on') redirect('/dashboard/store?status=policy');
   const id = form.get('id');
   const checkout = checkoutDetails.safeParse({
     checkout_mode:form.get('checkout_mode'),
@@ -39,12 +40,12 @@ export async function saveProduct(form:FormData) {
     if (typeof value !== 'string' || value.length > 115) redirect('/dashboard/store?status=artwork');
     artwork[field] = value || null;
   }
-  const values = {...data.data,...details,...artwork,whatsapp_number:whatsApp ? contact.data : null};
+  const values = {...data.data,seller_policy_accepted_at:new Date().toISOString(),...details,...artwork,whatsapp_number:whatsApp ? contact.data : null};
   if (id) {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) redirect('/dashboard/store?status=invalid');
     const {error} = await client.from('external_products').update(values).eq('id',parsedId.data).select('id').single();
-    redirect('/dashboard/store?status='+(error?.code === 'LC002' ? 'artwork' : error?.code === 'LC003' ? 'limit' : error ? 'failed' : 'saved'));
+    redirect('/dashboard/store?status='+(error?.code === 'LC020' ? 'blocked' : error?.code === 'LC002' ? 'artwork' : error?.code === 'LC003' ? 'limit' : error ? 'failed' : 'saved'));
   }
   const {data:site} = await client.from('creator_sites').select('username').eq('owner_id',user.id).maybeSingle();
   if (!site) redirect('/dashboard');

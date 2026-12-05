@@ -12,6 +12,7 @@ export default function PrivacyPage() {
     <section className="stack">
       <h2>Information we collect</h2>
       <p>We collect the email you use to register, account and verification records, and the information you choose to add to your profile, store, sponsorship requests, applications, or support messages. When you submit a UPI payment reference for a purchase from CreoStats, we use that reference and the associated purchase details to verify the payment.</p>
+      <p>For creator store orders submitted through CreoStats, we process the payment reference, WhatsApp number, and any order details you provide. The seller uses these details to review payment and arrange delivery. We also collect the product and the details you submit when reporting suspected fraud, so we can investigate and act on the report.</p>
       <p>We record usage information such as page visits and link clicks. Cookies support sign-in and session management. We use analytics tools on selected public pages to understand how visitors use CreoStats.</p>
     </section>
     <section className="stack">

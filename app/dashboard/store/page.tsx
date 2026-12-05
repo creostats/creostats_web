@@ -16,6 +16,8 @@ const messages:Record<string,string> = {
   'membership-checkout':'Choose external checkout for memberships and provide a recurring subscription link.',
   'booking-type':'Calendly links are available for 1-on-1 coaching listings.',
   artwork:'Custom artwork requires Pro and a valid image uploaded from this workspace.',
+  policy:'Accept the Terms & Conditions and Privacy Policy to save your listing.',
+  blocked:'This listing has been blocked and cannot be published.',
   invalid:'Check the product name and listing details.',
   limit:'Your plan’s store listing limit has been reached.',
   failed:'The product could not be saved.',
@@ -40,6 +42,8 @@ function ProductForm({product,hasPro}:{product?:Product;hasPro:boolean}) {
     <CheckoutFields product={product}/>
     <WhatsAppNumberFields legend="WhatsApp contact for WhatsApp products" savedNumber={product?.whatsapp_number ?? undefined}/>
     <p>Use your delivery provider for instant downloads, your subscription checkout for memberships, or a paid Calendly booking link for coaching.</p>
+    <p><Link href="/legal/terms" target="_blank">Terms &amp; Conditions</Link> · <Link href="/legal/privacy" target="_blank">Privacy Policy</Link></p>
+    <label className="check"><input type="checkbox" name="accept_store_policy" required/>I accept the store policies and agree to handle payment, delivery, and buyer support for this product.</label>
     <label className="check"><input type="checkbox" name="published" defaultChecked={product?.published}/>List on my published website</label>
     <div className="row">
       <button className="button">Save listing</button>
