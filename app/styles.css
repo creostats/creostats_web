@@ -1410,3 +1410,10 @@ body:has(> .public-creator-page > .creator-card) > .footer > .creator-footer-lin
   position:absolute;
   inset-inline-start:.9rem;
 }
+
+.creator-preview-thanks {
+  background: radial-gradient(circle,#f5a8ca66 1px,transparent 1.4px) 0 0 / 10px 10px, #fff7fc;
+  color: #131c32;
+  border-radius: 16px;
+  text-align: left;
+}

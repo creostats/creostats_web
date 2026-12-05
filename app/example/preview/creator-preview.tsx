@@ -4,6 +4,7 @@ import { Mail } from 'lucide-react';
 import { z } from 'zod';
 import { useSyncExternalStore } from 'react';
 import { SiteCard } from '@/components/site-card';
+import { exampleCreator } from '@/lib/example-creator';
 import { siteSchema } from '@/lib/site';
 
 function subscribe(onChange:()=>void) {
@@ -20,7 +21,9 @@ export function CreatorPreview() {
     bio:fields.get('bio') ?? '',
     category:'Lifestyle',
     headline:'',
-    theme:'silver-trail',
+    theme:exampleCreator.theme,
+    headerLayout:exampleCreator.headerLayout,
+    headerPreset:exampleCreator.headerPreset,
     discoverable:false,
     blocks:[],
     contact:'',
@@ -29,7 +32,7 @@ export function CreatorPreview() {
 
   return <main className="shell narrow stack public-creator-page">
     {site.success ? <SiteCard site={site.data} store={<>
-      <section className="profile-offer stack">
+      <section className="profile-offer creator-preview-thanks stack">
         <h3>Thank you for stopping by!</h3>
         <p>I appreciate you taking the time to visit my page.</p>
       </section>
